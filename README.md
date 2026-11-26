@@ -16,5 +16,8 @@ python3 tools/roleplay_edit.py render edl.json roleplay_edit.mp4
   no clip (`missing_lines`) and the clips that were not used (`unused_clips`).
 - `render` cuts the clips, joins them in script order (1920x1080, 30 fps, loudness
   normalised), and burns in the subtitles. It also writes the subtitles as `.srt` and `.ass`.
-- Subtitles use the script's wording when the line was read as written (80% or more of its
-  words heard). Otherwise they use the words actually spoken.
+- Subtitles follow the words actually spoken, so they never contradict the audio, but use the
+  script's spelling. Misheard names and numbers ("Dinesh", "1%") are replaced by the script
+  words they stand for, ad-libs ("So,", "I see.") are kept, and script words that weren't said
+  are left out. Each segment in `edl.json` lists its `subtitle_words`. To correct a line by
+  hand, set its `subtitle_override` to the full text, then run `render` again.

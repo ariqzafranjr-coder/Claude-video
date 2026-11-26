@@ -21,10 +21,9 @@ from difflib import SequenceMatcher
 FPS = 30
 PAD_BEFORE = 0.25   # seconds kept before the first word of a line
 PAD_AFTER = 0.45    # seconds kept after the last word of a line
-MAX_JOIN_GAP = 0.6    # seconds; extra words closer than this to a line are kept with it
+MAX_JOIN_GAP = 1.2  # seconds; lead-in words closer than this to a line are kept with it
 FILLERS = {"um", "uh", "erm", "hmm", "ah", "eh", "mm"}
 MIN_LINE_SCORE = 0.55   # share of a script line that must be heard to count as that line
-SCRIPT_TEXT_SCORE = 0.80  # above this, subtitles use the script's wording
 MAX_CHARS = 84      # per subtitle event (two lines of ~42)
 
 
@@ -51,7 +50,7 @@ NUM = {"0": "zero", "1": "one", "2": "two", "3": "three", "4": "four", "5": "fiv
 
 
 def norm_tokens(text):
-    text = text.lower().replace("’", "'")
+    text = text.lower().replace("’", "'").replace("%", " percent")
     text = re.sub(r"(\d+):00", r"\1", text)
     toks = re.findall(r"[a-z0-9']+", text)
     out = []
@@ -153,21 +152,21 @@ def align(script_path, transcript_path, edl_path):
             by_line[idx] = (sc, idx, clip, a, words)
 
     durations = {c: probe_duration(c) for c in trans}
-    # widen each span over extra words spoken straight into the line (e.g. "So, ..."),
-    # so a cut never clips a word; stop at pauses and at other kept lines
+    # widen each span over words spoken straight into the line ("So, ...", "I see."),
+    # so a cut never clips a word; stop at pauses, fillers, other kept lines and false
+    # starts (a word that repeats the start / end of the line)
     for idx, (sc, _, clip, a, words) in by_line.items():
         used = set()
         for k, o in by_line.items():
             if k != idx and o[2] == clip:
                 used.update(range(o[3]["w_start"], o[3]["w_end"] + 1))
-        line_toks = set(norm_tokens(lines[idx]["text"]))
-        for step, edge in ((-1, "w_start"), (1, "w_end")):
+        lt = norm_tokens(lines[idx]["text"])
+        for step, edge, repeat in ((-1, "w_start", set(lt[:4])), (1, "w_end", set(lt[-4:]))):
             for _ in range(3):
                 j = a[edge] + step
                 if j < 0 or j >= len(words) or j in used:
                     break
-                # a repeated script word means a false start / retake; fillers are cut
-                if words[j]["t"] in line_toks or words[j]["t"] in FILLERS:
+                if words[j]["t"] in repeat or words[j]["t"] in FILLERS:
                     break
                 gap = (words[a[edge]]["start"] - words[j]["end"]) if step < 0 \
                     else (words[j]["start"] - words[a[edge]]["end"])
@@ -179,24 +178,27 @@ def align(script_path, transcript_path, edl_path):
         sc, _, clip, a, words = by_line[idx]
         ln = lines[idx]
         ws, we = words[a["w_start"]], words[a["w_end"]]
-        # neighbours in the same clip that belong to other kept lines bound the padding
-        others = [by_line[k] for k in by_line if k != idx and by_line[k][2] == clip]
-        lo = max([words[o[3]["w_end"]]["end"] for o in others if o[3]["w_end"] < a["w_start"]] or [0.0])
-        hi = min([words[o[3]["w_start"]]["start"] for o in others if o[3]["w_start"] > a["w_end"]]
-                 or [durations[clip]])
+        # another kept line in the same clip: cut halfway between the two, never overlap
+        others = [by_line[k][3] for k in by_line if k != idx and by_line[k][2] == clip]
+        lo = max([(words[o["w_end"]]["end"] + ws["start"]) / 2
+                  for o in others if o["w_end"] < a["w_start"]] or [0.0])
+        hi = min([(we["end"] + words[o["w_start"]]["start"]) / 2
+                  for o in others if o["w_start"] > a["w_end"]] or [durations[clip]])
         start = max(lo, ws["start"] - PAD_BEFORE, 0.0)
         end = min(hi, we["end"] + PAD_AFTER, durations[clip])
         start = round(start * FPS) / FPS
-        end = round(end * FPS) / FPS
-        spoken = " ".join(w[2] for w in dedupe(
-            [[w["start"], w["end"], w["raw"]] for w in words[a["w_start"]:a["w_end"] + 1]]))
+        end = int(end * FPS) / FPS
+        heard = dedupe([[w["start"], w["end"], w["raw"]]
+                        for w in words[a["w_start"]:a["w_end"] + 1]])
         edl.append({"line": idx, "scene": ln["scene"], "speaker": ln["speaker"],
-                    "script": ln["text"], "spoken": spoken, "score": round(sc, 3),
-                    "clip": clip, "start": start, "end": end,
-                    "subtitle_source": "script" if sc >= SCRIPT_TEXT_SCORE else "spoken",
-                    "word_times": [[w["start"], w["end"], w["raw"]]
-                                   for w in words[a["w_start"]:a["w_end"] + 1]],
-                    "pairs": a["pairs"], "w_start": a["w_start"]})
+                    "script": ln["text"], "spoken": " ".join(w[2] for w in heard),
+                    "score": round(sc, 3), "clip": clip, "start": start, "end": end,
+                    "subtitle_words": subtitle_words(heard, ln["text"]),
+                    "subtitle_override": None})
+    # consecutive lines from one clip with only a short gap: keep the footage continuous
+    for cur, nxt in zip(edl, edl[1:]):
+        if cur["clip"] == nxt["clip"] and 0 <= nxt["start"] - cur["end"] < 0.5:
+            nxt["start"] = cur["end"]
     missing = [l for l in lines if l["idx"] not in by_line]
     unused = [c for c in trans if not any(e["clip"] == c for e in edl)]
     json.dump({"segments": edl, "missing_lines": missing, "unused_clips": unused,
@@ -204,7 +206,69 @@ def align(script_path, transcript_path, edl_path):
     print(f"matched {len(edl)}/{len(lines)} script lines; unused clips: {unused}")
     for e in edl:
         print(f"  L{e['line']:02d} {e['speaker']:<7} {e['score']:.2f} {os.path.basename(e['clip'])} "
-              f"{e['start']:.2f}-{e['end']:.2f}  {e['script'][:60]}")
+              f"{e['start']:.2f}-{e['end']:.2f}")
+        print(f"      script : {e['script']}")
+        print(f"      subtitle: {' '.join(w[2] for w in e['subtitle_words'])}")
+
+
+def word_key(w):
+    return "".join(norm_tokens(w))
+
+
+def strip_punct(w):
+    return re.sub(r"^[^\w]+|[^\w]+$", "", w)
+
+
+def trail_punct(w):
+    m = re.search(r"[^\w%]+$", w)
+    return m.group(0) if m else ""
+
+
+def subtitle_words(heard, script):
+    """Subtitle words follow what was said (so text never contradicts the audio),
+    with the script's spelling: misheard names and numbers ("Dinesh", "1%") are replaced
+    by the script word they stand for; ad-libs are kept; script words not heard are left out."""
+    sw = script.split()
+    sm = SequenceMatcher(None, [word_key(w[2]) for w in heard], [word_key(w) for w in sw],
+                         autojunk=False)
+    out = []
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op == "equal":
+            for k in range(i2 - i1):
+                t0, t1, raw = heard[i1 + k]
+                if re.search(r"\d", raw):   # "20" -> "twenty", as the script writes it
+                    raw = strip_punct(sw[j1 + k]) + trail_punct(raw)
+                out.append([t0, t1, raw])
+        elif op == "delete":   # said but not in the script (ad-lib): keep it
+            out += [list(w) for w in heard[i1:i2]]
+        elif op == "replace":
+            said = " ".join(w[2] for w in heard[i1:i2])
+            if not re.search(r"\d", said):
+                # pair words one by one: a close script word fixes the spelling
+                # ("Dinesh" -> "Danish"); anything else was really said and stays
+                j = j1
+                for t0, t1, raw in heard[i1:i2]:
+                    best = max(range(j, j2), default=None, key=lambda k: SequenceMatcher(
+                        None, word_key(raw), word_key(sw[k])).ratio())
+                    if best is not None and SequenceMatcher(
+                            None, word_key(raw), word_key(sw[best])).ratio() >= 0.5:
+                        w = strip_punct(sw[best]) + trail_punct(raw)
+                        if raw[:1].isupper():
+                            w = w[:1].upper() + w[1:]
+                        out.append([t0, t1, w])
+                        j = best + 1
+                    else:
+                        out.append([t0, t1, raw])
+                continue
+            # misheard numbers ("1%" for "one person"): use the script words
+            t0, t1 = heard[i1][0], heard[i2 - 1][1]
+            words = [strip_punct(w) for w in sw[j1:j2]]
+            words[-1] += trail_punct(heard[i2 - 1][2])
+            if heard[i1][2][:1].isupper():
+                words[0] = words[0][:1].upper() + words[0][1:]
+            step = (t1 - t0) / len(words)
+            out += [[t0 + k * step, t0 + (k + 1) * step, w] for k, w in enumerate(words)]
+    return out
 
 
 def probe_duration(path):
@@ -214,33 +278,29 @@ def probe_duration(path):
 
 
 # ---------------------------------------------------------------- subtitles
-def chunk_text(text, max_chars=MAX_CHARS):
-    """Split at sentence ends first, then at commas/words, so each event fits two lines."""
-    sentences = re.findall(r"[^.!?]+[.!?]*[\"”’]?\s*", text)
-    chunks = []
-    for s in (x.strip() for x in sentences if x.strip()):
-        while len(s) > max_chars:
-            cut = s.rfind(", ", 0, max_chars)
-            if cut < max_chars * 0.4:
-                cut = s.rfind(" ", 0, max_chars)
-            else:
-                cut += 1
-            chunks.append(s[:cut].strip())
-            s = s[cut:].strip()
-        if chunks and len(chunks[-1]) + len(s) + 1 <= 42:
-            chunks[-1] += " " + s   # merge very short sentences
-        else:
-            chunks.append(s)
-    return chunks
+CONJ = {"and", "but", "or", "so", "because", "without", "if", "instead", "when", "which",
+        "before", "after", "then", "unless", "while"}
+
+
+def break_cost(words, k):
+    """Cost of breaking before words[k]: prefer the middle, after punctuation,
+    or before a conjunction."""
+    left = len(" ".join(words[:k]))
+    total = len(" ".join(words))
+    cost = abs(left - total / 2)
+    if re.search(r"[,.;:?!]$", words[k - 1]):
+        cost -= 12
+    elif strip_punct(words[k]).lower() in CONJ:
+        cost -= 6
+    return cost
 
 
 def wrap2(text, width=42):
-    if len(text) <= width:
+    words = text.split()
+    if len(text) <= width or len(words) < 2:
         return text
-    mid = len(text) // 2
-    spaces = [i for i, c in enumerate(text) if c == " "]
-    cut = min(spaces, key=lambda i: abs(i - mid))
-    return text[:cut] + "\\N" + text[cut + 1:]
+    k = min(range(1, len(words)), key=lambda k: break_cost(words, k))
+    return " ".join(words[:k]) + "\\N" + " ".join(words[k:])
 
 
 def dedupe(word_times):
@@ -254,65 +314,46 @@ def dedupe(word_times):
 
 def seg_events(seg, offset):
     """Subtitle events for one segment, on the output timeline."""
-    wt = seg["word_times"]
-    rel = lambda t: offset + max(0.0, t - seg["start"])
+    words = seg["subtitle_words"]
+    if seg.get("subtitle_override"):
+        # hand-corrected text: spread its words over the time the line was spoken
+        ov = seg["subtitle_override"].split()
+        t0, t1 = words[0][0], words[-1][1]
+        step = (t1 - t0) / len(ov)
+        words = [[t0 + k * step, t0 + (k + 1) * step, w] for k, w in enumerate(ov)]
+    chunks, cur = [], []
+    for w in words:
+        text = " ".join(x[2] for x in cur + [w])
+        if cur and len(text) > MAX_CHARS:
+            # break where it reads naturally (comma, conjunction), keeping both parts sensible
+            ws = [x[2] for x in cur]
+            ks = [k for k in range(1, len(ws)) if len(" ".join(ws[:k])) >= 20]
+            k = min(ks, key=lambda k: break_cost(ws, k) - len(" ".join(ws[:k])) / 2,
+                    default=len(ws))
+            chunks.append(cur[:k])
+            cur = cur[k:]
+        cur.append(w)
+        if re.search(r"[.?!]$", w[2]) and len(" ".join(x[2] for x in cur)) >= 20:
+            chunks.append(cur)
+            cur = []
+    if cur:
+        if chunks and len(" ".join(x[2] for x in chunks[-1] + cur)) <= MAX_CHARS \
+                and len(" ".join(x[2] for x in cur)) < 15:
+            chunks[-1] += cur
+        else:
+            chunks.append(cur)
+    rel = lambda t: offset + min(max(0.0, t - seg["start"]), seg["end"] - seg["start"])
     seg_end = offset + (seg["end"] - seg["start"])
-    if seg["subtitle_source"] == "script":
-        w0 = seg["w_start"]
-        first_w, last_w = seg["pairs"][0][1], seg["pairs"][-1][1]
-        # words spoken straight before/after the line ("So, ...") are shown too,
-        # so the subtitle never contradicts the audio
-        pre = dedupe(wt[:first_w - w0])
-        post = dedupe(wt[last_w - w0 + 1:])
-        script = seg["script"]
-        if pre and not re.match(r"(I\b|Emma|Nadiah|Danish|Ariq)", script):
-            script = script[0].lower() + script[1:]
-        text = " ".join([w[2] for w in pre] + [script] + [w[2] for w in post])
-        n_pre = len(norm_tokens(" ".join(w[2] for w in pre)))
-        n_script = len(norm_tokens(seg["script"]))
-        pairs = {i: first_w - w0 - n_pre + i + w0 for i in range(n_pre)}
-        pairs.update({i + n_pre: j for i, j in seg["pairs"]})
-        for k in range(len(norm_tokens(" ".join(w[2] for w in post)))):
-            pairs[n_pre + n_script + k] = last_w + 1 + k
-        toks_per_chunk = []
-        chunks = chunk_text(text)
-        # map each chunk to script-token range, then to heard words via alignment pairs
-        pos = 0
-        for c in chunks:
-            n = len(norm_tokens(c))
-            toks_per_chunk.append((pos, pos + n - 1))
-            pos += n
-        events = []
-        for c, (a, b) in zip(chunks, toks_per_chunk):
-            hit = [pairs[i] - w0 for i in range(a, b + 1) if i in pairs]
-            if hit:
-                t0, t1 = wt[min(hit)][0], wt[max(hit)][1]
-            else:
-                t0 = t1 = None
-            events.append([t0, t1, c])
-        # fill chunks with no heard words by interpolation
-        for k, ev in enumerate(events):
-            if ev[0] is None:
-                prev_end = events[k - 1][1] if k else wt[0][0]
-                nxt = next((e[0] for e in events[k + 1:] if e[0] is not None), wt[-1][1])
-                ev[0], ev[1] = prev_end, nxt
-    else:
-        words = dedupe(wt)
-        events, cur = [], []
-        for w in words:
-            cur.append(w)
-            txt = " ".join(x[2] for x in cur)
-            if len(txt) >= MAX_CHARS - 10 or txt.endswith((".", "?", "!")):
-                events.append([cur[0][0], cur[-1][1], txt])
-                cur = []
-        if cur:
-            events.append([cur[0][0], cur[-1][1], " ".join(x[2] for x in cur)])
     out = []
-    for k, (t0, t1, txt) in enumerate(events):
-        s = rel(t0) if k else offset + 0.05
-        e = rel(events[k + 1][0]) if k + 1 < len(events) else seg_end - 0.05
+    for k, c in enumerate(chunks):
+        s = rel(c[0][0] - 0.1) if k else offset + 0.05
+        if k + 1 < len(chunks):
+            e = rel(chunks[k + 1][0][0] - 0.1)
+            e = min(e, rel(c[-1][1] + 0.8))   # don't hold a line through a long pause
+        else:
+            e = seg_end - 0.05
         e = max(e, min(s + 1.0, seg_end - 0.05))
-        out.append((s, e, txt))
+        out.append((s, e, " ".join(x[2] for x in c)))
     return out
 
 
@@ -335,7 +376,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,Inter,52,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,3.2,1.2,2,120,120,64,1
+Style: Sub,Inter,50,&H00FFFFFF,&H00FFFFFF,&H5A000000,&H5A000000,-1,0,0,0,100,100,0,0,3,9,0,2,120,120,60,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
