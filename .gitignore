@@ -1,0 +1,6 @@
+*.MOV
+*.mov
+*.mp4
+*.wav
+__pycache__/
+work/
