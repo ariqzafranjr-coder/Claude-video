@@ -416,6 +416,83 @@ def week_anim(out_dir, seconds=3.5, fps=30):
         _fade(frame.convert("RGB"), a).save(os.path.join(out_dir, f"{k:04d}.png"))
 
 
+BOARD_ROWS = [   # from the action plan the team agrees in Scenes 4-6
+    ("Client report", "Emma", "Tue, 3:00 p.m.", "Done", "None"),
+    ("Chart-link session", "Emma", "Tue, 9:00 a.m.", "20 min", "Nadiah's questions"),
+    ("Six-slide draft", "Nadiah", "Tue, 11:00 a.m.", "To estimate", "Example + chart help"),
+    ("Review and send", "Danish", "Tue, 12:00 / 3:00", "To estimate", "None"),
+    ("Internal tracker", "Emma", "Wednesday", "To estimate", "None"),
+    ("Template training", "Danish", "Wednesday", "30 min", "For Nadiah"),
+]
+BOARD_ROW_TIMES = [0.9 + 0.45 * i for i in range(len(BOARD_ROWS))]
+
+
+def board_anim(out_dir, seconds=7.0, fps=30):
+    """The shared task board filling in: the board appears, then each task slides in
+    with its owner, deadline, estimated time and the support it needs."""
+    os.makedirs(out_dir, exist_ok=True)
+    green = (34, 197, 94)
+    bg, _ = base(green)
+    cols = ["Task", "Owner", "Deadline", "Est. time", "Support needed"]
+    widths = [440, 250, 300, 260, 430]
+    x0, y0, row_h = 120, 380, 86
+    head_f, cell_f = font("semi", 30), font("medium", 28)
+    sweep = _light_sweep()
+    n = int(seconds * fps)
+    for k in range(n):
+        t = k / fps
+        frame = bg.copy().convert("RGBA")
+        L = _layer()
+        d = ImageDraw.Draw(L)
+        p = ease_out(t / 0.6)
+        d.text((120, 190 + 30 * (1 - p)), "Shared task board", font=font("display", 72),
+               fill=(248, 250, 252, int(255 * p)))
+        p2 = ease_out((t - 0.2) / 0.6)
+        if p2 > 0:
+            d.text((124, 290), "Every task shows who owns it, when it is due, how long it takes and what support it needs.",
+                   font=font("regular", 30), fill=FAINT + (int(255 * p2),))
+        # board frame and header
+        if p > 0:
+            d.rounded_rectangle((x0, y0, x0 + sum(widths), y0 + 96 + row_h * len(BOARD_ROWS) + 16), radius=24,
+                                fill=(30, 41, 59, int(235 * p)), outline=(71, 85, 105, int(255 * p)), width=2)
+            cx = x0
+            for c, w in zip(cols, widths):
+                d.text((cx + 30, y0 + 30), c, font=head_f, fill=(134, 239, 172, int(255 * p)))
+                cx += w
+        for r, (row, rt) in enumerate(zip(BOARD_ROWS, BOARD_ROW_TIMES)):
+            q = ease_out((t - rt) / 0.4)
+            yy = y0 + 96 + r * row_h
+            d.line((x0 + 24, yy, x0 + sum(widths) - 24, yy), fill=(71, 85, 105, int(255 * p)), width=2)
+            if q <= 0:
+                continue
+            # brief highlight behind the row as it lands
+            h = max(0.0, 1 - abs(t - rt - 0.25) / 0.3)
+            if h > 0:
+                d.rounded_rectangle((x0 + 12, yy + 8, x0 + sum(widths) - 12, yy + row_h - 8), radius=12,
+                                    fill=(30 + int(10 * h), 41 + int(45 * h), 59 + int(10 * h), 255))
+            dx = int(-40 * (1 - q))
+            a = int(255 * q)
+            cx = x0
+            for c, (val, w) in enumerate(zip(row, widths)):
+                tx, ty = cx + 30 + dx, yy + 26
+                if c == 1:   # owner, with their colour
+                    d.ellipse((tx, ty + 6, tx + 18, ty + 24), fill=SPEAKER_COLORS[val] + (a,))
+                    d.text((tx + 30, ty), val, font=cell_f, fill=TEXT + (a,))
+                elif c == 3 and val == "Done":
+                    d.text((tx, ty), "Done", font=font("semi", 28), fill=(134, 239, 172, a))
+                elif val in ("To estimate", "None"):
+                    d.text((tx, ty), val, font=font("regular", 28), fill=FAINT + (a,))
+                else:
+                    d.text((tx, ty), val, font=cell_f if c else font("semi", 28), fill=TEXT + (a,))
+                cx += w
+        frame.alpha_composite(L)
+        p3 = (t - BOARD_ROW_TIMES[-1] - 0.5) / 0.8
+        if 0 < p3 < 1:
+            frame.alpha_composite(sweep, (int(-520 + (W + 520) * ease_out(p3)), 0))
+        a = min(1.0, t / 0.25, (seconds - t) / 0.35)
+        _fade(frame.convert("RGB"), a).save(os.path.join(out_dir, f"{k:04d}.png"))
+
+
 if __name__ == "__main__":
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
@@ -428,6 +505,8 @@ if __name__ == "__main__":
         sfx.write_wav(f"{out}/scene{k}_anim/sfx.wav", sfx.scene_intro(k, 3.5))
     message_card(f"{out}/message.png")
     board_card(f"{out}/board.png")
+    board_anim(f"{out}/board_anim")
+    sfx.write_wav(f"{out}/board_anim/sfx.wav", sfx.board(7.0, BOARD_ROW_TIMES))
     plan_card(f"{out}/plan.png")
     week_card(f"{out}/week.png")
     week_anim(f"{out}/week_anim")

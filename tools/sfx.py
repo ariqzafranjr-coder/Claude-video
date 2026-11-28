@@ -96,6 +96,25 @@ def scene_intro(scene, seconds):
     return track
 
 
+def tick(f0=1400.0, seconds=0.12):
+    n = int(seconds * SR)
+    t = np.arange(n) / SR
+    mono = np.sin(2 * np.pi * f0 * t) * np.exp(-t * 45) + 0.4 * np.sin(2 * np.pi * f0 * 2 * t) * np.exp(-t * 70)
+    mono /= np.abs(mono).max() + 1e-9
+    return np.stack([mono, mono], 1)
+
+
+def board(seconds, row_times):
+    """Soft whoosh as the board appears, then a light tick as each task lands."""
+    track = np.zeros((int(seconds * SR), 2))
+    place(track, whoosh(0.6, seed=11), 0.0, -12)
+    for i, rt in enumerate(row_times):
+        place(track, tick(1250 + 60 * i), rt + 0.1, -20)
+    place(track, chime(NOTES[3], 1.4), row_times[-1] + 0.55, -20)
+    track *= np.minimum(1, (seconds - np.arange(len(track)) / SR) / 0.3)[:, None].clip(0, 1)
+    return track
+
+
 def write_wav(path, stereo):
     pcm = (np.clip(stereo, -1, 1) * 32767).astype("<i2")
     with wave.open(path, "wb") as w:

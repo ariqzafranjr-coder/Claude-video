@@ -269,7 +269,8 @@ def make_items(edl, cards, intro=None):
         anim = os.path.join(cards, f"scene{n}_anim")
         items.append(("anim", anim) if os.path.isdir(anim) else ("card", f"scene{n}"))
         if n == 5:
-            items.append(("card", "board"))
+            anim = os.path.join(cards, "board_anim")
+            items.append(("anim", anim) if os.path.isdir(anim) else ("card", "board"))
         for s in segs:
             if s["line"] in before:
                 anim = os.path.join(cards, f"{before[s['line']]}_anim")

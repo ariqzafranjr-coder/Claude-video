@@ -18,9 +18,11 @@ import subprocess
 import sys
 from difflib import SequenceMatcher
 
+import numpy as np
+
 FPS = 30
-PAD_BEFORE = 0.25   # seconds kept before the first word of a line
-PAD_AFTER = 0.45    # seconds kept after the last word of a line
+LEAD_IN = 0.15      # seconds kept before the voice starts
+TAIL_OUT = 0.20     # seconds kept after the voice stops
 MAX_JOIN_GAP = 1.2  # seconds; lead-in words closer than this to a line are kept with it
 FILLERS = {"um", "uh", "erm", "hmm", "ah", "eh", "mm"}
 MIN_LINE_SCORE = 0.55   # share of a script line that must be heard to count as that line
@@ -191,7 +193,9 @@ def align(script_path, transcript_path, edl_path, sources_path=None, overrides_p
             if k != idx and o[2] == clip:
                 used.update(range(o[3]["w_start"], o[3]["w_end"] + 1))
         lt = norm_tokens(lines[idx]["text"])
-        for step, edge, repeat in ((-1, "w_start", set(lt[:4])), (1, "w_end", set(lt[-4:]))):
+        # only lead-ins are kept; words after the line's last scripted word are off-script
+        # ("okay", a word to whoever is filming) and end up cut
+        for step, edge, repeat in ((-1, "w_start", set(lt[:4])),):
             for _ in range(3):
                 j = a[edge] + step
                 if j < 0 or j >= len(words) or j in used:
@@ -214,8 +218,10 @@ def align(script_path, transcript_path, edl_path, sources_path=None, overrides_p
                   for o in others if o["w_end"] < a["w_start"]] or [0.0])
         hi = min([(we["end"] + words[o["w_start"]]["start"]) / 2
                   for o in others if o["w_start"] > a["w_end"]] or [durations[clip]])
-        start = max(lo, ws["start"] - PAD_BEFORE, 0.0)
-        end = min(hi, we["end"] + PAD_AFTER, durations[clip])
+        # cut on the voice itself: Whisper's word times are often a few tenths late
+        on, off = speech_bounds(clip, ws, we)
+        start = max(lo, on - LEAD_IN, 0.0)
+        end = min(hi, off + TAIL_OUT, durations[clip])
         start = round(start * FPS) / FPS
         end = int(end * FPS) / FPS
         heard = join_split_words(dedupe([[w["start"], w["end"], w["raw"]]
@@ -370,6 +376,62 @@ def subtitle_words(heard, script):
             step = (t1 - t0) / len(words)
             out += [[t0 + k * step, t0 + (k + 1) * step, w] for k, w in enumerate(words)]
     return out
+
+
+_ENV = {}
+
+
+def clip_envelope(clip):
+    """Speech-band loudness of a clip every 10 ms (dB), with its noise floor and threshold."""
+    if clip not in _ENV:
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", clip, "-vn", "-ac", "1", "-ar", "16000",
+                              "-af", "highpass=f=100,lowpass=f=4000", "-f", "f32le", "-"],
+                             capture_output=True).stdout
+        x = np.frombuffer(raw, np.float32)
+        n = len(x) // 160
+        env = 20 * np.log10(np.sqrt((x[:n * 160].reshape(n, 160) ** 2).mean(1)) + 1e-9)
+        floor = float(np.percentile(env, 10))
+        thr = max(floor + 12, float(np.percentile(env, 98)) - 35)
+        _ENV[clip] = (env, thr)
+    return _ENV[clip]
+
+
+def speech_bounds(clip, ws, we):
+    """Where the voice really starts and stops: follow the continuous stretch of voice that
+    holds the first (last) word outwards, bridging gaps of up to 50 ms, and fall back to the
+    word timing when the clip's background noise never drops below the speech level."""
+    env, thr = clip_envelope(clip)
+    hop, gap = 0.01, 5
+    loud = env > thr
+    n = len(env)
+    # onset
+    strong = env > thr + 6   # clearly voiced, so a click or rustle is not taken for speech
+    a, b = max(0, int((ws["start"] - 0.1) / hop)), min(n, int(ws["end"] / hop) + 1)
+    hits = [i for i in range(a, b) if strong[i]]
+    on = ws["start"] - 0.05
+    if hits:
+        i, limit = hits[0], max(0, int((ws["start"] - 0.4) / hop))
+        while i > limit and loud[max(limit, i - gap):i].any():
+            i = max(limit, i - gap) + int(np.argmax(loud[max(limit, i - gap):i]))
+        on = i * hop if i > limit else ws["start"] - 0.05
+    # offset
+    a, b = int(we["start"] / hop), min(n, int((we["end"] + 0.1) / hop) + 1)
+    hits = [i for i in range(a, b) if strong[i]]
+    off = we["end"] + 0.05
+    if hits:
+        i, limit = hits[-1], min(n - 1, int((we["end"] + 0.5) / hop))
+        while i < limit and loud[i + 1:min(limit, i + gap) + 1].any():
+            seg = loud[i + 1:min(limit, i + gap) + 1]
+            i = i + 1 + int(len(seg) - 1 - np.argmax(seg[::-1]))
+        off = (i + 1) * hop if i < limit else we["end"] + 0.05
+    # Whisper sometimes stretches a first word back to 0.00 ("I" lasting a second): when the
+    # word is implausibly long, the voice onset is the better start; otherwise only allow a
+    # small correction so a soft first syllable is never clipped
+    if ws["end"] - ws["start"] > 0.5:
+        on = min(on, ws["end"] - 0.15)
+    else:
+        on = min(on, ws["start"] + 0.1)
+    return on, max(off, we["start"] + 0.2)
 
 
 def probe_duration(path):
