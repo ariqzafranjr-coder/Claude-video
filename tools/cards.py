@@ -393,7 +393,7 @@ def week_anim(out_dir, seconds=3.5, fps=30):
         d = ImageDraw.Draw(L)
         # clock ring behind the text
         p = ease_out(t / 1.4)
-        cx, cy, r = W // 2, 540, 330
+        cx, cy, r = W // 2, 540, 500
         d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=(255, 255, 255, int(22 * min(1, t / 0.4))), width=4)
         if p > 0:
             d.arc((cx - r, cy - r, cx + r, cy + r), -90, -90 + 360 * p, fill=gold + (150,), width=6)
