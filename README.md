@@ -5,10 +5,25 @@ simple cuts in script order, with subtitles burned in at the bottom.
 
 ```bash
 pip install faster-whisper
-python3 tools/transcribe.py small.en clips/*.MOV > transcript.json
-python3 tools/roleplay_edit.py align  script.md transcript.json edl.json
-python3 tools/roleplay_edit.py render edl.json roleplay_edit.mp4
+python3 tools/transcribe.py medium.en clips/* > transcript.json
+python3 tools/roleplay_edit.py align script.md transcript.json edl.json [sources.json] [overrides.json]
+python3 tools/cards.py cards/
+python3 tools/render_full.py edl.json cards/ work/ roleplay_final.mp4   # finished video + .srt
 ```
+
+`roleplay_edit.py render edl.json out.mp4` is the plain version: cuts and subtitles only.
+
+- `sources.json` maps each clip to a camera (`{"clip path": {"src": "A"}}`). Each camera's
+  speaker is worked out from the lines its clips match, and each clip is then matched only
+  against that speaker's lines. This settles lines that two people both say ("Yes, I agree.").
+- `overrides.json` corrects a line's subtitle by hand (`{"36": "full corrected text"}`), and
+  keeps the timing of every unchanged word.
+- `render_full.py` adds the title card, a card for each scene, the props the script asks for
+  (Nadiah's message, the task board, the action plan), the "One week later" card and the end
+  card. It also adds a name-and-role chip for each speaker, a scene chip, the strategy labels
+  as banners, and the subtitles. HDR phone clips are tone-mapped to SDR. Small clips are
+  denoised, upscaled with Lanczos and lightly sharpened, and narrower clips get a blurred fill
+  at the sides. Every line's loudness is matched to -16 LUFS.
 
 - `align` matches each clip's speech to the script's `**Name:** line` entries. It keeps the
   last complete take of each line and drops false starts, fillers before a line, mic checks
@@ -16,8 +31,11 @@ python3 tools/roleplay_edit.py render edl.json roleplay_edit.mp4
   no clip (`missing_lines`) and the clips that were not used (`unused_clips`).
 - `render` cuts the clips, joins them in script order (1920x1080, 30 fps, loudness
   normalised), and burns in the subtitles. It also writes the subtitles as `.srt` and `.ass`.
-- Subtitles follow the words actually spoken, so they never contradict the audio, but use the
+- On clean phone audio, subtitles follow the words actually spoken, so they never contradict the audio, but use the
   script's spelling. Misheard names and numbers ("Dinesh", "1%") are replaced by the script
   words they stand for, ad-libs ("So,", "I see.") are kept, and script words that weren't said
   are left out. Each segment in `edl.json` lists its `subtitle_words`. To correct a line by
   hand, set its `subtitle_override` to the full text, then run `render` again.
+- On clips re-sent through a messaging app, the audio is too compressed for reliable
+  transcription, so subtitles use the script's wording. Lead-in words such as "Yeah," and
+  "So," are still kept.

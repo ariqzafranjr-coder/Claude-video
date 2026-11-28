@@ -1,0 +1,318 @@
+#!/usr/bin/env python3
+"""Render the finished roleplay video from edl.json (see roleplay_edit.py align).
+
+Adds what the script's bracketed directions ask for: a title card, a card per scene,
+the on-screen props (Nadiah's message, the task board, the action plan), the
+"One week later" card and the end card; plus a name-and-role chip for whoever is
+speaking, a scene chip, the strategy labels as banners, and subtitles.
+Every clip is brought to 1920x1080 30 fps SDR: HDR phone footage is tone-mapped,
+small clips are denoised, upscaled with Lanczos and lightly sharpened, and each
+line's loudness is matched.
+
+Usage: python3 tools/render_full.py edl.json cards_dir work_dir out.mp4
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import roleplay_edit as rx  # noqa: E402
+from PIL import ImageFont  # noqa: E402
+
+FPS, W, H = 30, 1920, 1080
+TARGET_LUFS = -16.0
+# near-lossless intermediates; SPS/PPS repeated in-band so the pieces join cleanly
+INTERMEDIATE = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "14",
+                "-x264-params", "repeat-headers=1", "-c:a", "pcm_s16le"]
+FONT_DIR = "/usr/share/fonts/opentype/inter"
+SPEAKERS = {"Ariq": ("HR Manager", "14B8A6"), "Danish": ("Department Manager", "3B82F6"),
+            "Emma": ("Employee A", "A855F7"), "Nadiah": ("Employee B", "F97316")}
+SCENE_NAMES = {1: "The disagreement begins", 2: "HR sets the ground rules",
+               3: "Positions, interests and facts", 4: "Strategy 1 — Compromising",
+               5: "Strategy 2 — Collaborating", 6: "Agreement and follow-up"}
+# on-screen labels from the script: text, colour, seconds from the start of the scene
+BANNERS = {3: ("What do you want? Why does it matter?", "CA8A04", 14.0),
+           4: ("Strategy 1 — Compromising: each side gives up part of its preferred outcome.",
+               "2563EB", 10.0),
+           5: ("Strategy 2 — Collaborating: solve the causes so everyone's main needs are met.",
+               "16A34A", 10.0)}
+CARD_SECONDS = {"title": 6.0, "scene": 3.5, "message": 7.0, "board": 5.0, "plan": 12.0,
+                "week": 3.5, "end": 6.0}
+
+
+def run(cmd):
+    subprocess.run(cmd, check=True)
+
+
+def probe(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                          "stream=width,height,color_transfer:stream_side_data=rotation",
+                          "-of", "json", path], capture_output=True, text=True).stdout
+    st = json.loads(out)["streams"][0]
+    w, h = st["width"], st["height"]
+    rot = 0
+    for sd in st.get("side_data_list", []):
+        rot = int(sd.get("rotation", 0))
+    if abs(rot) == 90:
+        w, h = h, w
+    return w, h, st.get("color_transfer", "")
+
+
+def loudness(path, start, dur):
+    p = subprocess.run(["ffmpeg", "-hide_banner", "-ss", f"{start:.3f}", "-t", f"{dur:.3f}", "-i", path,
+                        "-vn", "-af", "ebur128=framelog=quiet", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    m = re.findall(r"I:\s+(-?[\d.]+) LUFS", p.stderr)
+    return float(m[-1]) if m else None
+
+
+def video_chain(w, h, transfer):
+    chain = []
+    if transfer in ("arib-std-b67", "smpte2084"):   # HDR phone footage -> SDR BT.709
+        chain.append("zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,"
+                     "tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p")
+    small = min(w, h) < 1000
+    if small:
+        chain.append("hqdn3d=2:1.5:3:3")
+    ar = w / h
+    sharpen = ",unsharp=5:5:0.6:3:3:0" if small else ""
+    if abs(ar - W / H) < 0.02:
+        chain.append(f"scale={W}:{H}:flags=lanczos{sharpen}")
+    elif ar > W / H:
+        chain.append(f"scale=-2:{H}:flags=lanczos,crop={W}:{H}{sharpen}")
+    elif ar >= 1.65:
+        chain.append(f"scale={W}:-2:flags=lanczos,crop={W}:{H}{sharpen}")
+    else:   # narrower picture: fill the sides with a blurred copy instead of black bars
+        return (",".join(chain + ["split[p][q]"]) +
+                f";[p]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+                f"gblur=sigma=40,eq=brightness=-0.08:saturation=0.85[bg]"
+                f";[q]scale=-2:{H}:flags=lanczos{sharpen}[fg];[bg][fg]overlay=(W-w)/2:0")
+    return ",".join(chain)
+
+
+def render_segment(seg, out):
+    d = seg["end"] - seg["start"]
+    frames = round(d * FPS)
+    w, h, transfer = probe(seg["clip"])
+    lufs = loudness(seg["clip"], seg["start"], d)
+    gain = 0.0 if lufs is None else max(-10.0, min(15.0, TARGET_LUFS - lufs))
+    vf = f"fps={FPS}," + video_chain(w, h, transfer) + ",setsar=1,format=yuv420p"
+    af = (f"aformat=channel_layouts=stereo,aresample=48000,highpass=f=80,volume={gain:.2f}dB,"
+          f"afade=t=in:d=0.03,afade=t=out:st={max(0, d - 0.05):.3f}:d=0.05,"
+          f"apad,atrim=duration={frames / FPS:.4f}")
+    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{seg['start']:.4f}", "-t", f"{d + 0.2:.4f}",
+         "-i", seg["clip"], "-filter_complex", f"[0:v:0]{vf}[v];[0:a:0]{af}[a]",
+         "-map", "[v]", "-map", "[a]", "-frames:v", str(frames),
+         *INTERMEDIATE, out])
+    return frames / FPS
+
+
+def render_card(png, seconds, out):
+    frames = round(seconds * FPS)
+    d = frames / FPS
+    run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", str(FPS), "-i", png,
+         "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
+         "-filter_complex", f"[0:v]fade=t=in:d=0.4,fade=t=out:st={d - 0.4:.3f}:d=0.4,"
+                            f"format=yuv420p[v];[1:a]atrim=duration={d:.4f}[a]",
+         "-map", "[v]", "-map", "[a]", "-frames:v", str(frames),
+         *INTERMEDIATE, out])
+    return d
+
+
+# ------------------------------------------------------------------ overlays (ASS)
+def ass_color(hex_rgb, alpha="00"):
+    r, g, b = hex_rgb[0:2], hex_rgb[2:4], hex_rgb[4:6]
+    return f"&H{alpha}{b}{g}{r}&"
+
+
+def text_w(text, weight, size):
+    f = ImageFont.truetype(os.path.join(FONT_DIR, {"semi": "Inter-SemiBold.otf",
+                                                   "regular": "Inter-Regular.otf",
+                                                   "bold": "Inter-Bold.otf",
+                                                   "medium": "Inter-Medium.otf"}[weight]), size)
+    return f.getlength(text)
+
+
+def rrect(w, h, r):
+    return (f"m {r} 0 l {w - r} 0 b {w} 0 {w} 0 {w} {r} l {w} {h - r} b {w} {h} {w} {h} {w - r} {h} "
+            f"l {r} {h} b 0 {h} 0 {h} 0 {h - r} l 0 {r} b 0 0 0 0 {r} 0")
+
+
+def ts(t):
+    cs = max(0, int(round(t * 100)))
+    return f"{cs // 360000}:{cs // 6000 % 60:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
+
+
+ASS_HEAD = """[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Inter,50,&H00FFFFFF,&H00FFFFFF,&H4D000000,&H4D000000,-1,0,0,0,100,100,0,0,3,10,0,2,140,140,56,1
+Style: Shape,Inter,20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+Style: Chip,Inter SemiBold,34,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+Style: Small,Inter Medium,26,&H00E1D5CB,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+Style: Banner,Inter SemiBold,36,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,8,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+
+
+def chip_events(t0, t1, speaker, fade_in):
+    role, color = SPEAKERS[speaker]
+    x, y, hgt = 48, 40, 68
+    name_w, role_w = text_w(speaker, "semi", 34), text_w(role, "medium", 26)
+    w = int(28 + 12 + name_w + 18 + role_w + 28)
+    fad = r"{\fad(180,0)}" if fade_in else ""
+    ev = [
+        (0, t0, t1, "Shape", fad + rf"{{\pos({x},{y})\p1\1c&H2A170F&\1a&H33&}}" + rrect(w, hgt, 18)),
+        (1, t0, t1, "Shape", fad + rf"{{\pos({x + 18},{y + 16})\p1\1c{ass_color(color)}}}" + rrect(10, hgt - 32, 5)),
+        (2, t0, t1, "Chip", fad + rf"{{\pos({x + 40},{y + 13})}}" + speaker),
+        (2, t0, t1, "Small", fad + rf"{{\pos({int(x + 40 + name_w + 18)},{y + 21})}}" + role),
+    ]
+    return ev
+
+
+def scene_chip_events(t0, t1, num):
+    label = f"SCENE {num}  ·  {SCENE_NAMES[num]}"
+    w = int(text_w(label, "medium", 26) + 48)
+    x, y = W - 48 - w, 48
+    return [(0, t0, t1, "Shape", rf"{{\fad(300,300)\pos({x},{y})\p1\1c&H2A170F&\1a&H55&}}" + rrect(w, 52, 16)),
+            (1, t0, t1, "Small", rf"{{\fad(300,300)\pos({x + 24},{y + 11})}}" + label)]
+
+
+def banner_events(t0, t1, text, color):
+    w = int(text_w(text, "semi", 36) + 64)
+    x, y = (W - w) // 2, 132
+    return [(0, t0, t1, "Shape", rf"{{\fad(350,350)\pos({x},{y})\p1\1c{ass_color(color)}\1a&H10&}}" + rrect(w, 70, 20)),
+            (1, t0, t1, "Banner", rf"{{\fad(350,350)\pos({W // 2},{y + 14})}}" + text)]
+
+
+# ------------------------------------------------------------------ timeline
+def scene_num(seg):
+    return int(re.match(r"Scene\s+(\d+)", seg["scene"]).group(1))
+
+
+def build(edl_path, cards, work, out_path):
+    edl = json.load(open(edl_path))["segments"]
+    os.makedirs(work, exist_ok=True)
+
+    def find(pattern):
+        hits = [s["line"] for s in edl if re.search(pattern, s["script"])]
+        return hits[0] if hits else None
+    after = {find(r"show us your message"): "message", find(r"accurate record\?"): "plan"}
+    before = {find(r"^Last week, we agreed"): "week"}
+
+    items = [("card", "title")]
+    for n in range(1, 7):
+        segs = [s for s in edl if scene_num(s) == n]
+        if not segs:
+            continue
+        items.append(("card", f"scene{n}"))
+        if n == 5:
+            items.append(("card", "board"))
+        for s in segs:
+            if s["line"] in before:
+                items.append(("card", before[s["line"]]))
+            items.append(("seg", s))
+            if s["line"] in after:
+                items.append(("card", after[s["line"]]))
+    items.append(("card", "end"))
+
+    # durations are fixed by the cut points, so the timeline is known before rendering
+    def seconds(kind, it):
+        if kind == "card":
+            return round(CARD_SECONDS["scene" if it.startswith("scene") else it] * FPS) / FPS
+        return round((it["end"] - it["start"]) * FPS) / FPS
+
+    jobs, concat = [], []
+    for kind, it in items:
+        if kind == "card":
+            key = f"card_{it}_{seconds(kind, it):.3f}"
+        else:
+            key = f"seg_{os.path.basename(it['clip'])}_{it['start']:.3f}_{it['end']:.3f}"
+        path = os.path.join(work, re.sub(r"[^\w.-]", "_", key) + ".mkv")
+        concat.append(path)
+        if not os.path.exists(path):
+            jobs.append((kind, it, path))
+    print(f"rendering {len(jobs)} of {len(items)} pieces", flush=True)
+
+    def job(j):
+        kind, it, path = j
+        tmp = path + ".part.mkv"
+        if kind == "card":
+            render_card(os.path.join(cards, f"{it}.png"), seconds(kind, it), tmp)
+        else:
+            render_segment(it, tmp)
+        os.replace(tmp, path)
+        return path
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(3) as ex:
+        for k, _ in enumerate(ex.map(job, jobs), 1):
+            if k % 10 == 0 or k == len(jobs):
+                print(f"  rendered {k}/{len(jobs)}", flush=True)
+
+    events, t = [], 0.0
+    prev_speaker, scene_spans, runs = None, {}, []   # runs: unbroken stretches of one scene
+    for kind, it in items:
+        d = seconds(kind, it)
+        if kind == "card":
+            prev_speaker = None
+            runs.append(None)
+        else:
+            n = scene_num(it)
+            scene_spans.setdefault(n, [t, t + d])[1] = t + d
+            if runs and runs[-1] and runs[-1][0] == n:
+                runs[-1][2] = t + d
+            else:
+                runs.append([n, t, t + d])
+            for s0, s1, txt in rx.seg_events(it, t):
+                events.append((3, s0, s1, "Sub", rx.wrap2(txt)))
+            events += chip_events(t, t + d, it["speaker"], it["speaker"] != prev_speaker)
+            prev_speaker = it["speaker"]
+        t += d
+    print(f"timeline: {t / 60:.2f} min", flush=True)
+
+    for r in runs:
+        if r:
+            events += scene_chip_events(r[1], r[2], r[0])
+    for n, (s0, s1) in scene_spans.items():
+        if n in BANNERS:
+            text, color, secs = BANNERS[n]
+            events += banner_events(s0 + 0.2, min(s1, s0 + secs), text, color)
+
+    ass_path = os.path.join(work, "overlay.ass")
+    with open(ass_path, "w", encoding="utf-8") as f:
+        f.write(ASS_HEAD)
+        for layer, s0, s1, style, text in sorted(events, key=lambda e: (e[1], e[0])):
+            f.write(f"Dialogue: {layer},{ts(s0)},{ts(s1)},{style},,0,0,0,,{text}\n")
+    srt_events = [e for e in events if e[3] == "Sub"]
+    with open(os.path.splitext(out_path)[0] + ".srt", "w", encoding="utf-8") as f:
+        for i, (_, s0, s1, _, text) in enumerate(sorted(srt_events, key=lambda e: e[1]), 1):
+            f.write(f"{i}\n{rx.ts_srt(s0)} --> {rx.ts_srt(s1)}\n{text.replace(chr(92) + 'N', chr(10))}\n\n")
+
+    lst = os.path.join(work, "concat.txt")
+    with open(lst, "w") as f:
+        for c in concat:
+            f.write(f"file '{c}'\n")
+    esc = ass_path.replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
+    run(["ffmpeg", "-v", "error", "-stats", "-y", "-f", "concat", "-safe", "0", "-i", lst,
+         "-vf", f"ass='{esc}'", "-af", "alimiter=limit=0.89:level=false",
+         "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-maxrate", "8M", "-bufsize", "16M",
+         "-profile:v", "high", "-pix_fmt", "yuv420p", "-color_primaries", "bt709",
+         "-color_trc", "bt709", "-colorspace", "bt709",
+         "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out_path])
+    print(f"wrote {out_path}: {t / 60:.2f} min, {len(srt_events)} subtitles")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 5:
+        sys.exit(__doc__)
+    build(*sys.argv[1:5])

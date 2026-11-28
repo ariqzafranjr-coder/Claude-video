@@ -117,39 +117,69 @@ def clip_words(segments):
     return words
 
 
-def align(script_path, transcript_path, edl_path):
+def match_clip(words, lines):
+    """Script lines heard in one clip, as non-overlapping spans."""
+    toks = [w["t"] for w in words]
+    found = []
+    for ln in lines:
+        lt = norm_tokens(ln["text"])
+        a = local_align(lt, toks) if toks else {"score": 0}
+        if a["score"] >= MIN_LINE_SCORE and len(a["pairs"]) >= min(2, len(lt)):
+            found.append((a["score"], ln["idx"], a))
+    # longest match first, so a short line ("Yes, I agree.") cannot claim words
+    # that belong to a longer line
+    found.sort(key=lambda x: (-len(x[2]["pairs"]), -x[0], x[1]))
+    taken, out = [], []
+    for sc, idx, a in found:
+        if any(not (a["w_end"] < t0 or a["w_start"] > t1) for t0, t1 in taken):
+            continue
+        taken.append((a["w_start"], a["w_end"]))
+        out.append((sc, idx, a))
+    return out
+
+
+def align(script_path, transcript_path, edl_path, sources_path=None, overrides_path=None):
     lines = parse_script(script_path)
     trans = json.load(open(transcript_path))
-    candidates = []   # (score, line_idx, clip, info)
-    report = {"clips": {}, "lines": []}
-    for clip, segs in trans.items():
-        words = clip_words(segs)
-        toks = [w["t"] for w in words]
-        found = []
-        for ln in lines:
-            lt = norm_tokens(ln["text"])
-            a = local_align(lt, toks) if toks else {"score": 0}
-            if a["score"] >= MIN_LINE_SCORE and len(a["pairs"]) >= min(2, len(lt)):
-                found.append((a["score"], ln["idx"], a))
-        # keep non-overlapping matches inside this clip; longest match first, so a short
-        # line ("Yes, I agree.") cannot claim words that belong to a longer line
-        found.sort(key=lambda x: (-len(x[2]["pairs"]), -x[0], x[1]))
-        taken = []
-        for sc, idx, a in found:
-            if any(not (a["w_end"] < t0 or a["w_start"] > t1) for t0, t1 in taken):
-                continue
-            taken.append((a["w_start"], a["w_end"]))
-            candidates.append((sc, idx, clip, a, words))
-        report["clips"][clip] = {
-            "heard": " ".join(s["text"].strip() for s in segs),
-            "matched_lines": sorted(i for _, i, c, _, _ in candidates if c == clip)}
+    overrides = json.load(open(overrides_path)) if overrides_path else {}   # {"line": "text"}
+    words_of = {clip: clip_words(segs) for clip, segs in trans.items()}
+    first = {clip: match_clip(words_of[clip], lines) for clip in trans}
 
-    # one take per script line: best score, later clip on ties (assume retakes come later)
+    # who is on each camera: the speaker of the confident, longer lines its clips match
+    speaker_of = {}
+    if sources_path:
+        src = {c: v["src"] for c, v in json.load(open(sources_path)).items()}
+        votes = {}
+        for clip, found in first.items():
+            for sc, idx, a in found:
+                if sc >= 0.8 and len(norm_tokens(lines[idx]["text"])) >= 6:
+                    votes.setdefault(src[clip], {}).setdefault(lines[idx]["speaker"], 0)
+                    votes[src[clip]][lines[idx]["speaker"]] += 1
+        cam = {s: max(v, key=v.get) for s, v in votes.items()}
+        print("cameras:", {s: (cam[s], votes[s]) for s in sorted(cam)})
+        speaker_of = {c: cam.get(src[c]) for c in trans}
+
+    candidates, report = [], {"clips": {}}
+    for clip, segs in trans.items():
+        who = speaker_of.get(clip)
+        own = [l for l in lines if who is None or l["speaker"] == who]
+        found = match_clip(words_of[clip], own) if who else first[clip]
+        for sc, idx, a in found:
+            candidates.append((sc, idx, clip, a, words_of[clip]))
+        report["clips"][clip] = {"speaker": who,
+                                 "heard": " ".join(s["text"].strip() for s in segs),
+                                 "matched_lines": sorted(i for _, i, _ in found)}
+
+    # one take per script line: best score, then the cleanest take (fewest extra words),
+    # then the later clip
+    def rank(c):
+        sc, idx, clip, a, words = c
+        return (round(sc, 2), -a["spoken_extra"], clip)
     by_line = {}
-    for sc, idx, clip, a, words in candidates:
-        cur = by_line.get(idx)
-        if cur is None or (sc, clip) > (cur[0], cur[2]):
-            by_line[idx] = (sc, idx, clip, a, words)
+    for c in candidates:
+        cur = by_line.get(c[1])
+        if cur is None or rank(c) > rank(cur):
+            by_line[c[1]] = c
 
     durations = {c: probe_duration(c) for c in trans}
     # widen each span over words spoken straight into the line ("So, ...", "I see."),
@@ -188,13 +218,15 @@ def align(script_path, transcript_path, edl_path):
         end = min(hi, we["end"] + PAD_AFTER, durations[clip])
         start = round(start * FPS) / FPS
         end = int(end * FPS) / FPS
-        heard = dedupe([[w["start"], w["end"], w["raw"]]
-                        for w in words[a["w_start"]:a["w_end"] + 1]])
+        heard = join_split_words(dedupe([[w["start"], w["end"], w["raw"]]
+                                         for w in words[a["w_start"]:a["w_end"] + 1]]))
         edl.append({"line": idx, "scene": ln["scene"], "speaker": ln["speaker"],
                     "script": ln["text"], "spoken": " ".join(w[2] for w in heard),
                     "score": round(sc, 3), "clip": clip, "start": start, "end": end,
-                    "subtitle_words": subtitle_words(heard, ln["text"]),
-                    "subtitle_override": None})
+                    "subtitle_words": (subtitle_words(heard, ln["text"]) if clean_audio(clip)
+                                       else script_words(words, a, ln["text"])),
+                    "subtitle_mode": "as spoken" if clean_audio(clip) else "script",
+                    "subtitle_override": overrides.get(str(idx))})
     # consecutive lines from one clip with only a short gap: keep the footage continuous
     for cur, nxt in zip(edl, edl[1:]):
         if cur["clip"] == nxt["clip"] and 0 <= nxt["start"] - cur["end"] < 0.5:
@@ -209,6 +241,68 @@ def align(script_path, transcript_path, edl_path):
               f"{e['start']:.2f}-{e['end']:.2f}")
         print(f"      script : {e['script']}")
         print(f"      subtitle: {' '.join(w[2] for w in e['subtitle_words'])}")
+
+
+NAMES = {"Ariq", "Danish", "Emma", "Nadiah"}
+
+
+def join_split_words(heard):
+    """Whisper sometimes splits 'short-term' into 'short' + '-term'; join them again."""
+    out = []
+    for w in heard:
+        if out and w[2].startswith("-"):
+            out[-1] = [out[-1][0], w[1], out[-1][2] + w[2]]
+        else:
+            out.append(list(w))
+    return out
+
+
+def clean_audio(clip):
+    """Phone originals (1080p+) have clean audio and Whisper is reliable on them; clips
+    re-sent through a messaging app are compressed and Whisper mishears many words."""
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                          "stream=width,height", "-of", "csv=p=0", clip],
+                         capture_output=True, text=True).stdout.strip().split(",")
+    return min(int(out[0]), int(out[1])) >= 1000
+
+
+def script_words(words, a, script):
+    """Subtitle words for a line on unreliable audio: the script's wording, timed by the
+    words that were matched, plus any lead-in / tail words spoken around it ("Yeah, ...")."""
+    sw = script.split()
+    pairs = dict(a["pairs"])           # script token -> clip token
+    times, k = [], 0
+    for w in sw:
+        n = len(norm_tokens(w))
+        hit = [pairs[i] for i in range(k, k + n) if i in pairs]
+        times.append([words[min(hit)]["start"], words[max(hit)]["end"]] if hit else None)
+        k += n
+    # interpolate words that were not recognised
+    known = [i for i, t in enumerate(times) if t]
+    for i, t in enumerate(times):
+        if t is None:
+            prev = max([j for j in known if j < i], default=None)
+            nxt = min([j for j in known if j > i], default=None)
+            t0 = times[prev][1] if prev is not None else words[a["w_start"]]["start"]
+            t1 = times[nxt][0] if nxt is not None else words[a["w_end"]]["end"]
+            gap_words = (nxt if nxt is not None else len(sw)) - (prev if prev is not None else -1) - 1
+            pos = i - (prev if prev is not None else -1)
+            step = (t1 - t0) / (gap_words + 1)
+            times[i] = [t0 + (pos - 0.5) * step, t0 + (pos + 0.5) * step]
+    first_tok = a["pairs"][0][1]
+    last_tok = a["pairs"][-1][1]
+    pre = dedupe([[w["start"], w["end"], w["raw"]] for w in words[a["w_start"]:first_tok]])
+    post = dedupe([[w["start"], w["end"], w["raw"]] for w in words[last_tok + 1:a["w_end"] + 1]])
+    # words heard just before / after the matched part, where the script also has words that
+    # were not recognised, are those script words misheard ("taskbar" for "task board")
+    lead_missing = a["pairs"][0][0]
+    tail_missing = len(norm_tokens(script)) - 1 - a["pairs"][-1][0]
+    pre = pre[:max(0, len(pre) - lead_missing)]
+    post = post[min(len(post), tail_missing):]
+    if pre and not re.match(r"(I\b|Emma|Nadiah|Danish|Ariq)", sw[0]):
+        sw[0] = sw[0][:1].lower() + sw[0][1:]
+    return [list(w) for w in pre] + [[t[0], t[1], w] for t, w in zip(times, sw)] + \
+        [list(w) for w in post]
 
 
 def word_key(w):
@@ -246,13 +340,20 @@ def subtitle_words(heard, script):
             if not re.search(r"\d", said):
                 # pair words one by one: a close script word fixes the spelling
                 # ("Dinesh" -> "Danish"); anything else was really said and stays
+                if i2 - i1 == j2 - j1 and any(strip_punct(w) in NAMES for w in sw[j1:j2]):
+                    # same number of words and the script names someone: a misheard name
+                    for (t0, t1, raw), w in zip(heard[i1:i2], sw[j1:j2]):
+                        out.append([t0, t1, strip_punct(w) + trail_punct(raw)
+                                    if strip_punct(w) in NAMES else raw])
+                    continue
                 j = j1
                 for t0, t1, raw in heard[i1:i2]:
                     best = max(range(j, j2), default=None, key=lambda k: SequenceMatcher(
                         None, word_key(raw), word_key(sw[k])).ratio())
                     if best is not None and SequenceMatcher(
                             None, word_key(raw), word_key(sw[best])).ratio() >= 0.5:
-                        w = strip_punct(sw[best]) + trail_punct(raw)
+                        merged = [strip_punct(x) for x in sw[j:best]] if best - j <= 1 else []
+                        w = " ".join(merged + [strip_punct(sw[best])]) + trail_punct(raw)
                         if raw[:1].isupper():
                             w = w[:1].upper() + w[1:]
                         out.append([t0, t1, w])
@@ -316,11 +417,20 @@ def seg_events(seg, offset):
     """Subtitle events for one segment, on the output timeline."""
     words = seg["subtitle_words"]
     if seg.get("subtitle_override"):
-        # hand-corrected text: spread its words over the time the line was spoken
+        # hand-corrected text: keep the timing of every word that is unchanged
         ov = seg["subtitle_override"].split()
-        t0, t1 = words[0][0], words[-1][1]
-        step = (t1 - t0) / len(ov)
-        words = [[t0 + k * step, t0 + (k + 1) * step, w] for k, w in enumerate(ov)]
+        sm = SequenceMatcher(None, [word_key(w[2]) for w in words], [word_key(w) for w in ov],
+                             autojunk=False)
+        timed = [None] * len(ov)
+        for blk in sm.get_matching_blocks():
+            for k in range(blk.size):
+                timed[blk.b + k] = words[blk.a + k][:2]
+        for k in range(len(ov)):
+            if timed[k] is None:
+                prev = next((timed[j][1] for j in range(k - 1, -1, -1) if timed[j]), words[0][0])
+                nxt = next((timed[j][0] for j in range(k + 1, len(ov)) if timed[j]), words[-1][1])
+                timed[k] = [prev, max(prev, nxt)]
+        words = [[t[0], t[1], w] for t, w in zip(timed, ov)]
     chunks, cur = [], []
     for w in words:
         text = " ".join(x[2] for x in cur + [w])
@@ -328,8 +438,12 @@ def seg_events(seg, offset):
             # break where it reads naturally (comma, conjunction), keeping both parts sensible
             ws = [x[2] for x in cur]
             ks = [k for k in range(1, len(ws)) if len(" ".join(ws[:k])) >= 20]
-            k = min(ks, key=lambda k: break_cost(ws, k) - len(" ".join(ws[:k])) / 2,
-                    default=len(ws))
+
+            def quality(k):   # after punctuation, else before a conjunction, else anywhere
+                if re.search(r"[,.;:?!]$", ws[k - 1]):
+                    return 0
+                return 1 if strip_punct(ws[k]).lower() in CONJ else 2
+            k = min(ks, key=lambda k: (quality(k), -k), default=len(ws))
             chunks.append(cur[:k])
             cur = cur[k:]
         cur.append(w)
@@ -431,7 +545,7 @@ if __name__ == "__main__":
         for l in parse_script(sys.argv[2]):
             print(f"L{l['idx']:02d} [{l['scene'][:8]}] {l['speaker']}: {l['text']}")
     elif sys.argv[1] == "align":
-        align(*sys.argv[2:5])
+        align(*sys.argv[2:7])
     elif sys.argv[1] == "render":
         render(*sys.argv[2:4])
     else:
