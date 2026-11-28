@@ -31,8 +31,8 @@ def frames(path, start, dur, crop):
     """Grey 96x54 frames at 30 fps; crop = (x, y, w, h) as fractions of the picture."""
     x, y, w, h = crop
     vf = (f"fps={FPS},crop=iw*{w}:ih*{h}:iw*{x}:ih*{y},scale=96:54,format=gray")
-    # seek half a frame in, so millisecond rounding can never pick the neighbouring frame
-    start += 0.5 / FPS
+    # a hair past the frame boundary, so rounding always lands on the same frame
+    start += 0.001
     raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{start:.6f}", "-t", f"{dur - 1 / FPS:.6f}", "-i", path,
                           "-vf", vf, "-f", "rawvideo", "-"], capture_output=True).stdout
     return np.frombuffer(raw, np.uint8).reshape(-1, 54, 96).astype(np.float32)

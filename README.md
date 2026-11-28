@@ -13,6 +13,13 @@ python3 tools/render_full.py edl.json cards/ work/ roleplay_final.mp4   # finish
 
 `roleplay_edit.py render edl.json out.mp4` is the plain version: cuts and subtitles only.
 
+To check the result line by line against the source clips (audio offset in ms, picture
+offset in frames, longest frozen stretch in the output and in the source):
+
+```bash
+python3 tools/verify_sync.py roleplay_final.mp4 edl.json work/timeline.json
+```
+
 - `sources.json` maps each clip to a camera (`{"clip path": {"src": "A"}}`). Each camera's
   speaker is worked out from the lines its clips match, and each clip is then matched only
   against that speaker's lines. This settles lines that two people both say ("Yes, I agree.").
