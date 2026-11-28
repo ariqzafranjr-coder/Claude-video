@@ -402,7 +402,9 @@ def build(edl_path, cards, work, out_path, intro=None):
     fc = ""
     for i, (kind, it) in enumerate(items):
         n = round(seconds(kind, it) * FPS)
-        fc += (f"[{i}:v:0]setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=1,"
+        # fps with start_time=0 fills a late first frame by repeating it, instead of
+        # shifting the picture ahead of its sound
+        fc += (f"[{i}:v:0]fps={FPS}:start_time=0,tpad=stop_mode=clone:stop_duration=1,"
                f"trim=end_frame={n},setpts=PTS-STARTPTS[v{i}];"
                f"[{i}:a:0]asetpts=PTS-STARTPTS,apad,atrim=end_sample={n * per_frame},"
                f"asetpts=PTS-STARTPTS[a{i}];")
