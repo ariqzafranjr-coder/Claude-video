@@ -75,7 +75,8 @@ def video_chain(w, h, transfer):
                      "tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p")
     small = min(w, h) < 1000
     if small:
-        chain.append("hqdn3d=2:1.5:3:3")
+        # spatial only: temporal denoise blends neighbouring frames and makes lips trail the voice
+        chain.append("hqdn3d=1.5:1.5:0:0")
     ar = w / h
     sharpen = ",unsharp=5:5:0.6:3:3:0" if small else ""
     if abs(ar - W / H) < 0.02:
@@ -92,13 +93,31 @@ def video_chain(w, h, transfer):
     return ",".join(chain)
 
 
+def source_fps(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                          "stream=avg_frame_rate", "-of", "csv=p=0", path],
+                         capture_output=True, text=True).stdout.strip().split(",")[0]
+    a, b = out.split("/")
+    return float(a) / float(b) if float(b) else 0.0
+
+
+def segment_vf(clip):
+    w, h, transfer = probe(clip)
+    if source_fps(clip) < FPS - 2:
+        # uneven ~20 fps recordings: repeating frames to reach 30 fps makes motion judder,
+        # so build the in-between frames with motion-compensated interpolation instead
+        head = f"minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,"
+    else:
+        head = f"fps={FPS},"
+    return head + video_chain(w, h, transfer) + ",setsar=1,format=yuv420p"
+
+
 def render_segment(seg, out):
     d = seg["end"] - seg["start"]
     frames = round(d * FPS)
-    w, h, transfer = probe(seg["clip"])
     lufs = loudness(seg["clip"], seg["start"], d)
     gain = 0.0 if lufs is None else max(-10.0, min(15.0, TARGET_LUFS - lufs))
-    vf = f"fps={FPS}," + video_chain(w, h, transfer) + ",setsar=1,format=yuv420p"
+    vf = segment_vf(seg["clip"])
     af = (f"aformat=channel_layouts=stereo,aresample=48000,highpass=f=80,volume={gain:.2f}dB,"
           f"afade=t=in:d=0.03,afade=t=out:st={max(0, d - 0.05):.3f}:d=0.05,"
           f"apad,atrim=duration={frames / FPS:.4f}")
@@ -127,6 +146,16 @@ def render_intro(path, out):
          f"[0:v:0]{vf}[v];[0:a:0]{af}[a]", "-map", "[v]", "-map", "[a]",
          "-frames:v", str(round(d * FPS)), *INTERMEDIATE, out])
     return d
+
+
+def render_anim(frames_dir, out):
+    """A PNG sequence (0000.png ...) played at 30 fps with silence."""
+    n = len([f for f in os.listdir(frames_dir) if f.endswith(".png")])
+    run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(frames_dir, "%04d.png"),
+         "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
+         "-filter_complex", f"[0:v]format=yuv420p[v];[1:a]atrim=duration={n / FPS:.4f}[a]",
+         "-map", "[v]", "-map", "[a]", "-frames:v", str(n), *INTERMEDIATE, out])
+    return n / FPS
 
 
 def render_card(png, seconds, out):
@@ -220,10 +249,9 @@ def scene_num(seg):
     return int(re.match(r"Scene\s+(\d+)", seg["scene"]).group(1))
 
 
-def build(edl_path, cards, work, out_path, intro=None):
-    edl = json.load(open(edl_path))["segments"]
-    os.makedirs(work, exist_ok=True)
-
+def make_items(edl, cards, intro=None):
+    """The running order: intro, title, each scene's card and lines with the props
+    inserted where the script asks for them, the end card and the closing animation."""
     def find(pattern):
         hits = [s["line"] for s in edl if re.search(pattern, s["script"])]
         return hits[0] if hits else None
@@ -245,23 +273,56 @@ def build(edl_path, cards, work, out_path, intro=None):
             if s["line"] in after:
                 items.append(("card", after[s["line"]]))
     items.append(("card", "end"))
+    if os.path.isdir(os.path.join(cards, "the_end")):
+        items.append(("anim", os.path.join(cards, "the_end")))
+    return items
+
+
+def item_seconds(kind, it):
+    """Durations are fixed by the cut points, so the timeline is known before rendering."""
+    if kind == "intro":
+        return media_seconds(it)
+    if kind == "anim":
+        return len([f for f in os.listdir(it) if f.endswith(".png")]) / FPS
+    if kind == "card":
+        return round(CARD_SECONDS["scene" if it.startswith("scene") else it] * FPS) / FPS
+    return round((it["end"] - it["start"]) * FPS) / FPS
+
+
+def write_timeline(items, path):
+    out, t = [], 0.0
+    for kind, it in items:
+        d = item_seconds(kind, it)
+        entry = {"kind": kind, "start": round(t, 4), "dur": round(d, 4)}
+        if kind == "seg":
+            entry["line"] = it["line"]
+        else:
+            entry["name"] = os.path.basename(str(it))
+        out.append(entry)
+        t += d
+    json.dump(out, open(path, "w"), indent=1)
+
+
+def build(edl_path, cards, work, out_path, intro=None):
+    edl = json.load(open(edl_path))["segments"]
+    os.makedirs(work, exist_ok=True)
+
+    items = make_items(edl, cards, intro)
+    seconds = item_seconds
 
     # durations are fixed by the cut points, so the timeline is known before rendering
-    def seconds(kind, it):
-        if kind == "intro":
-            return media_seconds(it)
-        if kind == "card":
-            return round(CARD_SECONDS["scene" if it.startswith("scene") else it] * FPS) / FPS
-        return round((it["end"] - it["start"]) * FPS) / FPS
-
     jobs, concat = [], []
     for kind, it in items:
         if kind == "intro":
             key = f"intro_{os.path.basename(it)}_{os.path.getsize(it)}"
+        elif kind == "anim":
+            key = f"anim_{os.path.basename(it)}_{int(os.path.getmtime(it))}"
         elif kind == "card":
             key = f"card_{it}_{seconds(kind, it):.3f}"
         else:
-            key = f"seg_{os.path.basename(it['clip'])}_{it['start']:.3f}_{it['end']:.3f}"
+            import hashlib
+            chain = hashlib.md5(segment_vf(it["clip"]).encode()).hexdigest()[:8]
+            key = f"seg_{os.path.basename(it['clip'])}_{it['start']:.3f}_{it['end']:.3f}_{chain}"
         path = os.path.join(work, re.sub(r"[^\w.-]", "_", key) + ".mkv")
         concat.append(path)
         if not os.path.exists(path):
@@ -273,6 +334,8 @@ def build(edl_path, cards, work, out_path, intro=None):
         tmp = path + ".part.mkv"
         if kind == "intro":
             render_intro(it, tmp)
+        elif kind == "anim":
+            render_anim(it, tmp)
         elif kind == "card":
             render_card(os.path.join(cards, f"{it}.png"), seconds(kind, it), tmp)
         else:
@@ -289,7 +352,7 @@ def build(edl_path, cards, work, out_path, intro=None):
     prev_speaker, scene_spans, runs = None, {}, []   # runs: unbroken stretches of one scene
     for kind, it in items:
         d = seconds(kind, it)
-        if kind in ("card", "intro"):
+        if kind in ("card", "intro", "anim"):
             prev_speaker = None
             runs.append(None)
         else:
@@ -314,6 +377,7 @@ def build(edl_path, cards, work, out_path, intro=None):
             text, color, secs = BANNERS[n]
             events += banner_events(s0 + 0.2, min(s1, s0 + secs), text, color)
 
+    write_timeline(items, os.path.join(work, "timeline.json"))
     ass_path = os.path.join(work, "overlay.ass")
     with open(ass_path, "w", encoding="utf-8") as f:
         f.write(ASS_HEAD)
@@ -324,17 +388,27 @@ def build(edl_path, cards, work, out_path, intro=None):
         for i, (_, s0, s1, _, text) in enumerate(sorted(srt_events, key=lambda e: e[1]), 1):
             f.write(f"{i}\n{rx.ts_srt(s0)} --> {rx.ts_srt(s1)}\n{text.replace(chr(92) + 'N', chr(10))}\n\n")
 
-    lst = os.path.join(work, "concat.txt")
-    with open(lst, "w") as f:
-        for c in concat:
-            f.write(f"file '{c}'\n")
+    # join the pieces frame by frame and sample by sample (concat filter), so picture and
+    # sound cannot drift; the concat demuxer rounds every piece to whole milliseconds and
+    # lets the two streams slide apart over many pieces
     esc = ass_path.replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
-    run(["ffmpeg", "-v", "error", "-stats", "-y", "-f", "concat", "-safe", "0", "-i", lst,
-         "-vf", f"ass='{esc}'", "-af", "alimiter=limit=0.89:level=false",
-         "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-maxrate", "8M", "-bufsize", "16M",
-         "-profile:v", "high", "-pix_fmt", "yuv420p", "-color_primaries", "bt709",
-         "-color_trc", "bt709", "-colorspace", "bt709",
-         "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out_path])
+    cmd = ["ffmpeg", "-v", "error", "-stats", "-y"]
+    for c in concat:
+        cmd += ["-i", c]
+    fc = "".join(f"[{i}:v:0]setpts=PTS-STARTPTS[v{i}];[{i}:a:0]asetpts=PTS-STARTPTS[a{i}];"
+                 for i in range(len(concat)))
+    fc += "".join(f"[v{i}][a{i}]" for i in range(len(concat)))
+    fc += f"concat=n={len(concat)}:v=1:a=1[vc][ac];[vc]ass='{esc}'[vout];"
+    fc += "[ac]alimiter=limit=0.89:level=false[aout]"
+    script = os.path.join(work, "final_filter.txt")
+    with open(script, "w") as f:
+        f.write(fc)
+    cmd += ["-filter_complex_script", script, "-map", "[vout]", "-map", "[aout]",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-maxrate", "8M", "-bufsize", "16M",
+            "-profile:v", "high", "-pix_fmt", "yuv420p", "-color_primaries", "bt709",
+            "-color_trc", "bt709", "-colorspace", "bt709", "-r", str(FPS),
+            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out_path]
+    run(cmd)
     print(f"wrote {out_path}: {t / 60:.2f} min, {len(srt_events)} subtitles")
 
 

@@ -215,6 +215,73 @@ def end_card(out):
     img.save(out)
 
 
+def ease_out(t):
+    t = max(0.0, min(1.0, t))
+    return 1 - (1 - t) ** 3
+
+
+def the_end(out_dir, seconds=4.5, fps=30):
+    """'The End' animation as a PNG sequence: letters rise in one by one, a line in the
+    four cast colours grows underneath, a thank-you fades in, then everything fades out."""
+    os.makedirs(out_dir, exist_ok=True)
+    bg, _ = base()
+    # drop the header text from the backdrop: a clean background for the finale
+    col = Image.new("RGB", (1, H))
+    for y in range(H):
+        t = y / (H - 1)
+        col.putpixel((0, y), tuple(int(BG_TOP[i] + (BG_BOTTOM[i] - BG_TOP[i]) * t) for i in range(3)))
+    clean = col.resize((W, H))
+    title_f, sub_f = font("display", 200), font("medium", 44)
+    text = "The End"
+    widths = [title_f.getlength(c) for c in text]
+    total = title_f.getlength(text)
+    x0, base_y = (W - total) / 2, 400
+    colors = list(SPEAKER_COLORS.values())
+    n = int(seconds * fps)
+    for k in range(n):
+        t = k / fps
+        # background: slow drifting glow
+        glow = Image.new("RGB", (W, H), (0, 0, 0))
+        gx = 1200 + 300 * (t / seconds)
+        ImageDraw.Draw(glow).ellipse((gx, -450, gx + 1100, 550), fill=(20, 66, 87))
+        frame = ImageChops.add(clean, glow.filter(ImageFilter.GaussianBlur(200)))
+        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        # letters, staggered
+        x = x0
+        for i, c in enumerate(text):
+            p = ease_out((t - 0.15 - i * 0.07) / 0.6)
+            if p > 0:
+                d.text((x, base_y + 40 * (1 - p)), c, font=title_f, fill=(248, 250, 252, int(255 * p)))
+            x += title_f.getlength(c) if c != " " else widths[i]
+        # colour line grows from the centre
+        p = ease_out((t - 1.0) / 0.7)
+        if p > 0:
+            half = 300 * p
+            seg = 2 * half / 4
+            for i, c in enumerate(colors):
+                d.rectangle((W / 2 - half + i * seg, base_y + 262, W / 2 - half + (i + 1) * seg, base_y + 272),
+                            fill=c + (255,))
+        # thank-you line
+        p = ease_out((t - 1.6) / 0.6)
+        if p > 0:
+            d.text((W / 2, base_y + 340 + 20 * (1 - p)), "Thank you for watching", font=sub_f,
+                   fill=(203, 213, 225, int(255 * p)), anchor="ma")
+        # slow push-in for life
+        z = 1.0 + 0.03 * (t / seconds)
+        lw, lh = int(W * z), int(H * z)
+        layer = layer.resize((lw, lh), Image.LANCZOS).crop(((lw - W) // 2, (lh - H) // 2,
+                                                            (lw - W) // 2 + W, (lh - H) // 2 + H))
+        frame = frame.convert("RGBA")
+        frame.alpha_composite(layer)
+        frame = frame.convert("RGB")
+        # fade in from black, fade out to black
+        a = min(1.0, t / 0.4, (seconds - t) / 0.8)
+        if a < 1:
+            frame = Image.blend(Image.new("RGB", (W, H)), frame, max(0.0, a))
+        frame.save(os.path.join(out_dir, f"{k:04d}.png"))
+
+
 if __name__ == "__main__":
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
@@ -228,4 +295,5 @@ if __name__ == "__main__":
     plan_card(f"{out}/plan.png")
     week_card(f"{out}/week.png")
     end_card(f"{out}/end.png")
+    the_end(f"{out}/the_end")
     print("cards written to", out)
