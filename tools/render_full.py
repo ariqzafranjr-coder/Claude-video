@@ -395,8 +395,17 @@ def build(edl_path, cards, work, out_path, intro=None):
     cmd = ["ffmpeg", "-v", "error", "-stats", "-y"]
     for c in concat:
         cmd += ["-i", c]
-    fc = "".join(f"[{i}:v:0]setpts=PTS-STARTPTS[v{i}];[{i}:a:0]asetpts=PTS-STARTPTS[a{i}];"
-                 for i in range(len(concat)))
+    # every piece is forced to exactly its planned number of frames and samples (the
+    # encoder can drop the last ~20 ms of audio, and interpolated clips can end a frame or
+    # two early), so overlays timed from the plan stay on their words to the last frame
+    per_frame = 48000 // FPS
+    fc = ""
+    for i, (kind, it) in enumerate(items):
+        n = round(seconds(kind, it) * FPS)
+        fc += (f"[{i}:v:0]setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=1,"
+               f"trim=end_frame={n},setpts=PTS-STARTPTS[v{i}];"
+               f"[{i}:a:0]asetpts=PTS-STARTPTS,apad,atrim=end_sample={n * per_frame},"
+               f"asetpts=PTS-STARTPTS[a{i}];")
     fc += "".join(f"[v{i}][a{i}]" for i in range(len(concat)))
     fc += f"concat=n={len(concat)}:v=1:a=1[vc][ac];[vc]ass='{esc}'[vout];"
     fc += "[ac]alimiter=limit=0.89:level=false[aout]"
