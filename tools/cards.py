@@ -9,6 +9,9 @@ import sys
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sfx  # noqa: E402
+
 W, H = 1920, 1080
 FONT_DIR = "/usr/share/fonts/opentype/inter"
 BG_TOP, BG_BOTTOM = (15, 23, 42), (30, 41, 59)        # slate 900 -> 800
@@ -282,6 +285,137 @@ def the_end(out_dir, seconds=4.5, fps=30):
         frame.save(os.path.join(out_dir, f"{k:04d}.png"))
 
 
+def _layer():
+    return Image.new("RGBA", (W, H), (0, 0, 0, 0))
+
+
+def _light_sweep():
+    """A soft diagonal band of light, drawn once and slid across the card."""
+    band = Image.new("L", (520, H), 0)
+    ImageDraw.Draw(band).rectangle((200, 0, 320, H), fill=255)
+    band = band.filter(ImageFilter.GaussianBlur(70)).rotate(-14, expand=False)
+    light = Image.new("RGBA", (520, H), (255, 255, 255, 0))
+    light.putalpha(band.point(lambda v: int(v * 0.16)))
+    return light
+
+
+def _fade(frame, a):
+    if a >= 1:
+        return frame
+    return Image.blend(Image.new("RGB", (W, H)), frame, max(0.0, a))
+
+
+def scene_anim(out_dir, idx, num, title, kicker, desc, accent, seconds=3.5, fps=30, total=6):
+    """Animated scene introduction (PNG sequence): the accent bar wipes in, 'SCENE N' slides
+    in, the title rises into place line by line, the tagline and description follow, a big
+    faint scene number drifts behind, a light sweep crosses as the title lands, and a
+    progress bar shows which of the six scenes this is."""
+    os.makedirs(out_dir, exist_ok=True)
+    bg, _ = base(accent)
+    # the static backdrop without the accent bar (it is animated here)
+    d0 = ImageDraw.Draw(bg)
+    d0.rectangle((120, 128, 220, 134), fill=BG_TOP)
+    big_f, kick_f = font("display", 560), font("semi", 40)
+    title_f, sub_f, desc_f = font("display", 100), font("medium", 42), font("regular", 32)
+    lines = wrap(d0, title, title_f, 1680)
+    sweep = _light_sweep()
+    n = int(seconds * fps)
+    for k in range(n):
+        t = k / fps
+        frame = bg.copy().convert("RGBA")
+        # big faint number, drifting in from the right
+        p = ease_out(t / 1.2)
+        L = _layer()
+        ImageDraw.Draw(L).text((W - 90 + 90 * (1 - p) - 12 * t, 150), f"{idx:02d}", font=big_f,
+                               fill=(255, 255, 255, int(16 * p)), anchor="ra")
+        frame.alpha_composite(L)
+        L = _layer()
+        d = ImageDraw.Draw(L)
+        # accent bar wipe under the header
+        p = ease_out((t - 0.05) / 0.45)
+        if p > 0:
+            d.rectangle((120, 128, 120 + int(100 * p), 134), fill=accent + (255,))
+        # SCENE N slides in from the left
+        p = ease_out((t - 0.15) / 0.45)
+        if p > 0:
+            d.text((120 - 60 * (1 - p), 330), num.upper(), font=kick_f, fill=accent + (int(255 * p),))
+        # title lines rise in, staggered
+        y = 392
+        for i, line in enumerate(lines):
+            p = ease_out((t - 0.3 - 0.09 * i) / 0.55)
+            if p > 0:
+                d.text((116, y + 50 * (1 - p)), line, font=title_f, fill=(248, 250, 252, int(255 * p)))
+            y += int(title_f.size * 1.12)
+        p = ease_out((t - 0.75) / 0.5)
+        if p > 0:
+            d.text((120, y + 40 + 20 * (1 - p)), kicker, font=sub_f, fill=MUTED + (int(255 * p),))
+        p = ease_out((t - 0.95) / 0.5)
+        if p > 0:
+            d.text((120, y + 112 + 20 * (1 - p)), desc, font=desc_f, fill=FAINT + (int(255 * p),))
+        # progress: which of the six scenes
+        p = ease_out((t - 0.5) / 0.5)
+        if p > 0:
+            d.text((120, 868), f"SCENE {idx} OF {total}", font=font("semi", 22), fill=FAINT + (int(255 * p),))
+            for j in range(total):
+                x0 = 120 + j * 196
+                if j + 1 < idx:
+                    d.rounded_rectangle((x0, 910, x0 + 180, 920), radius=5, fill=(148, 163, 184, int(170 * p)))
+                elif j + 1 == idx:
+                    d.rounded_rectangle((x0, 910, x0 + 180, 920), radius=5, fill=(71, 85, 105, int(255 * p)))
+                    q = ease_out((t - 0.7) / 0.6)
+                    if q > 0:
+                        d.rounded_rectangle((x0, 910, x0 + max(10, int(180 * q)), 920), radius=5,
+                                            fill=accent + (255,))
+                else:
+                    d.rounded_rectangle((x0, 910, x0 + 180, 920), radius=5, fill=(51, 65, 85, int(255 * p)))
+        frame.alpha_composite(L)
+        # light sweep as the title lands
+        p = (t - 0.55) / 0.8
+        if 0 < p < 1:
+            frame.alpha_composite(sweep, (int(-520 + (W + 520) * ease_out(p)), 0))
+        a = min(1.0, t / 0.25, (seconds - t) / 0.35)
+        _fade(frame.convert("RGB"), a).save(os.path.join(out_dir, f"{k:04d}.png"))
+
+
+def week_anim(out_dir, seconds=3.5, fps=30):
+    """'One week later' transition: the kicker and title rise in while a ring sweeps
+    round like a clock hand."""
+    os.makedirs(out_dir, exist_ok=True)
+    gold = (250, 204, 21)
+    bg, _ = base(gold)
+    kick_f, title_f, sub_f = font("semi", 44), font("display", 120), font("medium", 40)
+    sweep = _light_sweep()
+    n = int(seconds * fps)
+    for k in range(n):
+        t = k / fps
+        frame = bg.copy().convert("RGBA")
+        L = _layer()
+        d = ImageDraw.Draw(L)
+        # clock ring behind the text
+        p = ease_out(t / 1.4)
+        cx, cy, r = W // 2, 540, 330
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=(255, 255, 255, int(22 * min(1, t / 0.4))), width=4)
+        if p > 0:
+            d.arc((cx - r, cy - r, cx + r, cy + r), -90, -90 + 360 * p, fill=gold + (150,), width=6)
+        p = ease_out((t - 0.15) / 0.45)
+        if p > 0:
+            d.text((cx, 440 + 20 * (1 - p)), "ONE WEEK LATER", font=kick_f, fill=gold + (int(255 * p),), anchor="mm")
+        p = ease_out((t - 0.3) / 0.55)
+        if p > 0:
+            d.text((cx, 540 + 40 * (1 - p)), "Review Meeting", font=title_f,
+                   fill=(248, 250, 252, int(255 * p)), anchor="mm")
+        p = ease_out((t - 0.75) / 0.5)
+        if p > 0:
+            d.text((cx, 650 + 20 * (1 - p)), "Next Monday, 2:00 p.m.", font=sub_f,
+                   fill=MUTED + (int(255 * p),), anchor="mm")
+        frame.alpha_composite(L)
+        p = (t - 0.55) / 0.8
+        if 0 < p < 1:
+            frame.alpha_composite(sweep, (int(-520 + (W + 520) * ease_out(p)), 0))
+        a = min(1.0, t / 0.25, (seconds - t) / 0.35)
+        _fade(frame.convert("RGB"), a).save(os.path.join(out_dir, f"{k:04d}.png"))
+
+
 if __name__ == "__main__":
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
@@ -290,10 +424,14 @@ if __name__ == "__main__":
                SPEAKER_COLORS["Ariq"]]
     for k, s in enumerate(SCENES, 1):
         scene_card(f"{out}/scene{k}.png", *s, accent=accents[k - 1])
+        scene_anim(f"{out}/scene{k}_anim", k, *s, accent=accents[k - 1])
+        sfx.write_wav(f"{out}/scene{k}_anim/sfx.wav", sfx.scene_intro(k, 3.5))
     message_card(f"{out}/message.png")
     board_card(f"{out}/board.png")
     plan_card(f"{out}/plan.png")
     week_card(f"{out}/week.png")
+    week_anim(f"{out}/week_anim")
+    sfx.write_wav(f"{out}/week_anim/sfx.wav", sfx.scene_intro(7, 3.5))
     end_card(f"{out}/end.png")
     the_end(f"{out}/the_end")
     print("cards written to", out)

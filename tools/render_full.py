@@ -151,9 +151,12 @@ def render_intro(path, out):
 def render_anim(frames_dir, out):
     """A PNG sequence (0000.png ...) played at 30 fps with silence."""
     n = len([f for f in os.listdir(frames_dir) if f.endswith(".png")])
+    wav = os.path.join(frames_dir, "sfx.wav")
+    audio_in = ["-i", wav] if os.path.exists(wav) else ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
     run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(frames_dir, "%04d.png"),
-         "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
-         "-filter_complex", f"[0:v]format=yuv420p[v];[1:a]atrim=duration={n / FPS:.4f}[a]",
+         *audio_in,
+         "-filter_complex", f"[0:v]format=yuv420p[v];[1:a]aformat=sample_rates=48000:channel_layouts=stereo,"
+                            f"apad,atrim=duration={n / FPS:.4f}[a]",
          "-map", "[v]", "-map", "[a]", "-frames:v", str(n), *INTERMEDIATE, out])
     return n / FPS
 
@@ -263,12 +266,14 @@ def make_items(edl, cards, intro=None):
         segs = [s for s in edl if scene_num(s) == n]
         if not segs:
             continue
-        items.append(("card", f"scene{n}"))
+        anim = os.path.join(cards, f"scene{n}_anim")
+        items.append(("anim", anim) if os.path.isdir(anim) else ("card", f"scene{n}"))
         if n == 5:
             items.append(("card", "board"))
         for s in segs:
             if s["line"] in before:
-                items.append(("card", before[s["line"]]))
+                anim = os.path.join(cards, f"{before[s['line']]}_anim")
+                items.append(("anim", anim) if os.path.isdir(anim) else ("card", before[s["line"]]))
             items.append(("seg", s))
             if s["line"] in after:
                 items.append(("card", after[s["line"]]))
@@ -316,7 +321,8 @@ def build(edl_path, cards, work, out_path, intro=None):
         if kind == "intro":
             key = f"intro_{os.path.basename(it)}_{os.path.getsize(it)}"
         elif kind == "anim":
-            key = f"anim_{os.path.basename(it)}_{int(os.path.getmtime(it))}"
+            newest = max(os.path.getmtime(os.path.join(it, f)) for f in os.listdir(it))
+            key = f"anim_{os.path.basename(it)}_{int(newest)}"
         elif kind == "card":
             key = f"card_{it}_{seconds(kind, it):.3f}"
         else:
