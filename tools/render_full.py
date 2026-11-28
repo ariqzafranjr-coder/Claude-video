@@ -9,7 +9,7 @@ Every clip is brought to 1920x1080 30 fps SDR: HDR phone footage is tone-mapped,
 small clips are denoised, upscaled with Lanczos and lightly sharpened, and each
 line's loudness is matched.
 
-Usage: python3 tools/render_full.py edl.json cards_dir work_dir out.mp4
+Usage: python3 tools/render_full.py edl.json cards_dir work_dir out.mp4 [intro.mp4]
 """
 import json
 import os
@@ -109,6 +109,26 @@ def render_segment(seg, out):
     return frames / FPS
 
 
+def media_seconds(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                          "-of", "csv=p=0", path], capture_output=True, text=True).stdout
+    return int(float(out) * FPS) / FPS
+
+
+def render_intro(path, out):
+    """An intro video played as it is: brought to 1080p30, faded out into the title card."""
+    d = media_seconds(path)
+    w, h, transfer = probe(path)
+    vf = (f"fps={FPS}," + video_chain(w, h, transfer) +
+          f",fade=t=out:st={d - 0.5:.3f}:d=0.5,setsar=1,format=yuv420p")
+    af = (f"aformat=channel_layouts=stereo,aresample=48000,"
+          f"afade=t=out:st={d - 0.5:.3f}:d=0.5,apad,atrim=duration={d:.4f}")
+    run(["ffmpeg", "-v", "error", "-y", "-i", path, "-filter_complex",
+         f"[0:v:0]{vf}[v];[0:a:0]{af}[a]", "-map", "[v]", "-map", "[a]",
+         "-frames:v", str(round(d * FPS)), *INTERMEDIATE, out])
+    return d
+
+
 def render_card(png, seconds, out):
     frames = round(seconds * FPS)
     d = frames / FPS
@@ -200,7 +220,7 @@ def scene_num(seg):
     return int(re.match(r"Scene\s+(\d+)", seg["scene"]).group(1))
 
 
-def build(edl_path, cards, work, out_path):
+def build(edl_path, cards, work, out_path, intro=None):
     edl = json.load(open(edl_path))["segments"]
     os.makedirs(work, exist_ok=True)
 
@@ -210,7 +230,7 @@ def build(edl_path, cards, work, out_path):
     after = {find(r"show us your message"): "message", find(r"accurate record\?"): "plan"}
     before = {find(r"^Last week, we agreed"): "week"}
 
-    items = [("card", "title")]
+    items = ([("intro", intro)] if intro else []) + [("card", "title")]
     for n in range(1, 7):
         segs = [s for s in edl if scene_num(s) == n]
         if not segs:
@@ -228,13 +248,17 @@ def build(edl_path, cards, work, out_path):
 
     # durations are fixed by the cut points, so the timeline is known before rendering
     def seconds(kind, it):
+        if kind == "intro":
+            return media_seconds(it)
         if kind == "card":
             return round(CARD_SECONDS["scene" if it.startswith("scene") else it] * FPS) / FPS
         return round((it["end"] - it["start"]) * FPS) / FPS
 
     jobs, concat = [], []
     for kind, it in items:
-        if kind == "card":
+        if kind == "intro":
+            key = f"intro_{os.path.basename(it)}_{os.path.getsize(it)}"
+        elif kind == "card":
             key = f"card_{it}_{seconds(kind, it):.3f}"
         else:
             key = f"seg_{os.path.basename(it['clip'])}_{it['start']:.3f}_{it['end']:.3f}"
@@ -247,7 +271,9 @@ def build(edl_path, cards, work, out_path):
     def job(j):
         kind, it, path = j
         tmp = path + ".part.mkv"
-        if kind == "card":
+        if kind == "intro":
+            render_intro(it, tmp)
+        elif kind == "card":
             render_card(os.path.join(cards, f"{it}.png"), seconds(kind, it), tmp)
         else:
             render_segment(it, tmp)
@@ -263,7 +289,7 @@ def build(edl_path, cards, work, out_path):
     prev_speaker, scene_spans, runs = None, {}, []   # runs: unbroken stretches of one scene
     for kind, it in items:
         d = seconds(kind, it)
-        if kind == "card":
+        if kind in ("card", "intro"):
             prev_speaker = None
             runs.append(None)
         else:
@@ -313,6 +339,6 @@ def build(edl_path, cards, work, out_path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 5:
+    if len(sys.argv) not in (5, 6):
         sys.exit(__doc__)
-    build(*sys.argv[1:5])
+    build(*sys.argv[1:6])
