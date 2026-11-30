@@ -1,0 +1,140 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Outfit", "Inter", sans-serif;
+      color: #f3efe6;
+      overflow: hidden;
+    }
+    #s7-stage {
+      position: absolute;
+      inset: 0;
+    }
+    .kicker {
+      position: absolute;
+      left: 192px;
+      top: 140px;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #ffb020;
+    }
+    #s7-kidney {
+      position: absolute;
+      left: 250px;
+      top: 250px;
+      width: 300px;
+      height: 230px;
+    }
+    #s7-q {
+      position: absolute;
+      left: 640px;
+      top: 290px;
+      font-size: 70px;
+      font-weight: 700;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+    #s7-q span,
+    #s7-a span {
+      display: inline-block;
+      margin-right: 0.22em;
+    }
+    #s7-steth {
+      position: absolute;
+      left: 280px;
+      top: 560px;
+      width: 240px;
+      height: 260px;
+    }
+    #s7-a {
+      position: absolute;
+      left: 640px;
+      top: 590px;
+      white-space: nowrap;
+    }
+    #s7-a .l1 {
+      font-size: 110px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+    }
+    #s7-a .l2 {
+      font-size: 64px;
+      font-weight: 600;
+      color: #8b94a5;
+      margin-top: 10px;
+    }
+    .teal {
+      color: #3dd6c3;
+    }
+    #s7-disc {
+      position: absolute;
+      left: 192px;
+      top: 900px;
+      font-size: 28px;
+      font-weight: 500;
+      color: #8b94a5;
+    }
+  </style>
+  <div id="root" data-composition-id="s7" data-width="1920" data-height="1080" data-duration="6.9">
+    <div id="s7-stage">
+      <div class="kicker" id="s7-kicker">06 · SEBELUM MULA</div>
+
+      <svg id="s7-kidney" viewBox="0 0 300 230">
+        <path d="M100 18 Q30 14 26 104 Q22 196 98 204 Q134 206 136 168 Q137 140 116 124 Q138 104 136 72 Q134 20 100 18 Z" fill="#e2796f" />
+        <path d="M200 18 Q270 14 274 104 Q278 196 202 204 Q166 206 164 168 Q163 140 184 124 Q162 104 164 72 Q166 20 200 18 Z" fill="#e2796f" />
+        <path d="M120 124 Q140 150 140 226 M180 124 Q160 150 160 226" stroke="#b9554c" stroke-width="8" fill="none" stroke-linecap="round" />
+      </svg>
+      <div id="s7-q">
+        <span>Ada</span><span>masalah</span><span style="color: #e2796f">buah pinggang</span><br />
+        <span>atau</span><span>kesihatan</span><span>lain?</span>
+      </div>
+
+      <svg id="s7-steth" viewBox="0 0 240 260">
+        <path d="M40 14 L40 80 Q40 136 96 136 Q152 136 152 80 L152 14" stroke="#3dd6c3" stroke-width="12" fill="none" stroke-linecap="round" />
+        <circle cx="40" cy="14" r="10" fill="#3dd6c3" />
+        <circle cx="152" cy="14" r="10" fill="#3dd6c3" />
+        <path d="M96 136 L96 186 Q96 240 150 240 Q200 240 200 196 L200 176" stroke="#3dd6c3" stroke-width="12" fill="none" stroke-linecap="round" />
+        <circle cx="200" cy="150" r="30" fill="#171c25" stroke="#3dd6c3" stroke-width="10" />
+        <circle cx="200" cy="150" r="10" fill="#3dd6c3" />
+      </svg>
+      <div id="s7-a">
+        <div class="l1"><span>Jumpa</span><span class="teal">doktor</span><span>dulu</span></div>
+        <div class="l2"><span>sebelum</span><span>mula,</span><span>ya.</span></div>
+      </div>
+
+      <div id="s7-disc">Video ini untuk pengetahuan umum, bukan nasihat perubatan.</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const ease = "expo.out";
+      const words = (sel, times) =>
+        gsap.utils.toArray(sel).forEach((el, i) =>
+          tl.fromTo(el, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.15, ease: "power4.out" }, times[i]),
+        );
+
+      tl.fromTo("#s7-kicker", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4, ease }, 0.08);
+      // "Ada masalah buah pinggang atau kesihatan lain?"
+      words("#s7-q span", [0.33, 0.55, 0.93, 1.6, 1.83, 2.25]);
+      tl.fromTo("#s7-kidney", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.55, ease: "back.out(1.6)" }, 0.9);
+
+      // "Jumpa doktor dulu sebelum mula, ya."
+      tl.fromTo("#s7-steth", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.55, ease }, 2.9);
+      words("#s7-a .l1 span", [2.94, 3.28, 3.5]);
+      words("#s7-a .l2 span", [3.66, 3.96, 4.38]);
+      tl.fromTo("#s7-q", { opacity: 1 }, { opacity: 0.5, duration: 0.4, immediateRender: false }, 3.0);
+      tl.fromTo("#s7-kidney", { opacity: 1 }, { opacity: 0.5, duration: 0.4, immediateRender: false }, 3.0);
+      tl.fromTo("#s7-disc", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 4.2);
+
+      // Out to the ground
+      tl.fromTo("#s7-stage", { opacity: 1 }, { opacity: 0, duration: 0.35, ease: "power2.in", immediateRender: false }, 6.5);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["s7"] = tl;
+    })();
+  </script>
+</template>

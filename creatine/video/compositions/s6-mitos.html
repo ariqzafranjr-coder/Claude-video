@@ -1,0 +1,210 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Outfit", "Inter", sans-serif;
+      color: #f3efe6;
+      overflow: hidden;
+    }
+    #s6-stage {
+      position: absolute;
+      inset: 0;
+    }
+    .kicker {
+      position: absolute;
+      left: 192px;
+      top: 140px;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #ffb020;
+    }
+    #s6-top {
+      position: absolute;
+      left: 192px;
+      top: 200px;
+      width: 1540px;
+      height: 330px;
+    }
+    #s6-tag {
+      position: absolute;
+      left: 0;
+      top: 0;
+      padding: 8px 26px;
+      border: 4px solid #ff5a4e;
+      border-radius: 16px;
+      color: #ff5a4e;
+      font-size: 44px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+    }
+    #s6-claim {
+      position: absolute;
+      left: 0;
+      top: 110px;
+      font-size: 120px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    #s6-claim span {
+      display: inline-block;
+    }
+    #s6-strike {
+      position: absolute;
+      left: -10px;
+      top: 166px;
+      width: 1080px;
+      height: 14px;
+      border-radius: 7px;
+      background: #ff5a4e;
+    }
+    #s6-stamp {
+      position: absolute;
+      left: 1110px;
+      top: 80px;
+      padding: 8px 26px;
+      border: 8px solid #ff5a4e;
+      border-radius: 20px;
+      color: #ff5a4e;
+      font-size: 92px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1.05;
+    }
+    #s6-scale {
+      position: absolute;
+      left: 192px;
+      top: 590px;
+      display: flex;
+      align-items: center;
+      gap: 34px;
+      font-size: 52px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    #s6-scale small {
+      display: block;
+      font-size: 34px;
+      font-weight: 500;
+      color: #8b94a5;
+    }
+    #s6-arm {
+      position: absolute;
+      left: 1000px;
+      top: 560px;
+      width: 330px;
+      height: 330px;
+    }
+    #s6-drops {
+      position: absolute;
+      left: 1000px;
+      top: 560px;
+      width: 330px;
+      height: 330px;
+    }
+    .s6-verdict {
+      position: absolute;
+      left: 1380px;
+      font-size: 56px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    #s6-v1 {
+      top: 640px;
+      color: #3dd6c3;
+    }
+    #s6-v2 {
+      top: 750px;
+      color: #ff5a4e;
+    }
+  </style>
+  <div id="root" data-composition-id="s6" data-width="1920" data-height="1080" data-duration="7.95">
+    <div id="s6-stage">
+      <div class="kicker" id="s6-kicker">05 · MITOS VS FAKTA</div>
+      <div id="s6-top">
+        <div id="s6-tag">MITOS</div>
+        <div id="s6-claim"><span id="s6-c1">Creatine</span>&nbsp;<span id="s6-c2">= Steroid?</span></div>
+        <div id="s6-strike" data-layout-allow-occlusion></div>
+        <div id="s6-stamp">SALAH!</div>
+      </div>
+
+      <div id="s6-scale">
+        <svg width="300" height="230" viewBox="0 0 300 230">
+          <rect x="20" y="58" width="260" height="164" rx="32" fill="#283040" stroke="#3a4458" stroke-width="4" />
+          <rect x="8" y="34" width="284" height="30" rx="13" fill="#3a4458" />
+          <circle cx="150" cy="146" r="58" fill="#0e1116" stroke="#f3efe6" stroke-width="6" />
+          <g stroke="#8b94a5" stroke-width="5" stroke-linecap="round">
+            <line x1="150" y1="98" x2="150" y2="110" />
+            <line x1="108" y1="118" x2="116" y2="126" />
+            <line x1="192" y1="118" x2="184" y2="126" />
+          </g>
+          <line id="s6-needle" x1="150" y1="146" x2="150" y2="102" stroke="#ffb020" stroke-width="7" stroke-linecap="round" />
+          <circle cx="150" cy="146" r="8" fill="#ffb020" />
+        </svg>
+        <div>Berat naik sikit <small>kebanyakannya air</small></div>
+      </div>
+
+      <svg id="s6-arm" viewBox="0 0 330 330">
+        <path d="M24 306 L24 224 Q52 202 84 192 Q144 118 204 168 L212 116 Q214 100 230 100 L282 100 Q298 100 298 116 L294 236 Q290 306 224 306 Z" fill="#283040" stroke="#3a4458" stroke-width="4" />
+        <rect x="200" y="20" width="106" height="92" rx="34" fill="#283040" stroke="#3a4458" stroke-width="4" />
+        <path id="s6-arm-water" d="M24 306 L24 224 Q52 202 84 192 Q144 118 204 168 L212 116 Q214 100 230 100 L282 100 Q298 100 298 116 L294 236 Q290 306 224 306 Z" fill="#3dd6c3" />
+      </svg>
+      <svg id="s6-drops" viewBox="0 0 330 330">
+        <path class="s6-drop" d="M110 0 Q126 22 126 34 Q126 50 110 50 Q94 50 94 34 Q94 22 110 0 Z" fill="#3dd6c3" />
+        <path class="s6-drop" d="M150 0 Q166 22 166 34 Q166 50 150 50 Q134 50 134 34 Q134 22 150 0 Z" fill="#3dd6c3" />
+        <path class="s6-drop" d="M190 0 Q206 22 206 34 Q206 50 190 50 Q174 50 174 34 Q174 22 190 0 Z" fill="#3dd6c3" />
+      </svg>
+
+      <div class="s6-verdict" id="s6-v1">✓ Air dalam otot</div>
+      <div class="s6-verdict" id="s6-v2">✗ Bukan lemak</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const ease = "expo.out";
+      const blurIn = (sel, t, d) =>
+        tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: d || 0.16, ease: "power4.out" }, t);
+
+      tl.fromTo("#s6-kicker", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4, ease }, 0.06);
+      // "Mitos: kreatin ni steroid"
+      tl.fromTo("#s6-tag", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, 0.24);
+      blurIn("#s6-c1", 0.96);
+      blurIn("#s6-c2", 1.7);
+
+      // "Salah!": struck through and stamped
+      tl.fromTo("#s6-strike", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.2, ease: "power3.out" }, 2.3);
+      tl.fromTo("#s6-claim", { opacity: 1 }, { opacity: 0.45, duration: 0.25, immediateRender: false }, 2.38);
+      tl.fromTo("#s6-stamp", { opacity: 0, scale: 1.7, rotation: -14 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.3, ease: "power4.out" }, 2.34);
+
+      // The myth steps back so the fact can land
+      tl.fromTo("#s6-top", { scale: 1, y: 0 }, { scale: 0.72, y: 0, transformOrigin: "0% 0%", duration: 0.55, ease: "power3.inOut", immediateRender: false }, 3.0);
+
+      // "Berat mungkin naik sikit": the needle nudges up
+      tl.fromTo("#s6-scale", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease }, 3.38);
+      tl.fromTo("#s6-needle", { rotation: -55, svgOrigin: "150 146" }, { rotation: -30, svgOrigin: "150 146", duration: 0.6, ease: "back.out(2.2)" }, 4.05);
+
+      // "kebanyakannya air dalam otot": droplets fill the muscle
+      tl.fromTo("#s6-arm", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.5, ease }, 4.9);
+      tl.set("#s6-arm-water", { opacity: 0 }, 0);
+      gsap.utils.toArray("#s6-drops .s6-drop").forEach((d, i) => {
+        const t = 5.3 + i * 0.12;
+        tl.fromTo(d, { opacity: 0, y: -60 }, { opacity: 1, y: 150, duration: 0.42, ease: "power2.in" }, t);
+        tl.fromTo(d, { opacity: 1 }, { opacity: 0, duration: 0.12, immediateRender: false }, t + 0.42);
+      });
+      tl.fromTo("#s6-arm-water", { opacity: 0 }, { opacity: 0.55, duration: 0.5, ease: "power2.out", immediateRender: false }, 5.75);
+      blurIn("#s6-v1", 5.96);
+      // "bukan lemak"
+      blurIn("#s6-v2", 7.12);
+
+      // Exit: whip left
+      tl.fromTo("#s6-stage", { x: 0, opacity: 1, filter: "blur(0px)" }, { x: -240, opacity: 0, filter: "blur(14px)", duration: 0.26, ease: "power3.in" }, 7.68);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["s6"] = tl;
+    })();
+  </script>
+</template>

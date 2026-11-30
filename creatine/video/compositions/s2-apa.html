@@ -1,0 +1,198 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Outfit", "Inter", sans-serif;
+      color: #f3efe6;
+      overflow: hidden;
+    }
+    #s2-stage {
+      position: absolute;
+      inset: 0;
+    }
+    .kicker {
+      position: absolute;
+      left: 192px;
+      top: 140px;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #ffb020;
+    }
+    #s2-head {
+      position: absolute;
+      left: 192px;
+      top: 190px;
+      font-size: 96px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      white-space: nowrap;
+    }
+    #s2-head span {
+      display: inline-block;
+      margin-right: 0.22em;
+    }
+    .teal {
+      color: #3dd6c3;
+    }
+    .amber {
+      color: #ffb020;
+    }
+    #s2-body {
+      position: absolute;
+      left: 800px;
+      top: 330px;
+      width: 300px;
+      height: 600px;
+    }
+    #s2-made {
+      position: absolute;
+      left: 192px;
+      top: 470px;
+      font-size: 52px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    #s2-made span,
+    #s2-store span {
+      display: inline-block;
+      margin-right: 0.22em;
+    }
+    #s2-store {
+      position: absolute;
+      left: 192px;
+      top: 700px;
+      font-size: 52px;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+    #s2-store .big {
+      font-size: 84px;
+      font-weight: 800;
+    }
+    #s2-lines {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+    .s2-food {
+      position: absolute;
+      text-align: center;
+      font-size: 36px;
+      font-weight: 600;
+      color: #f3efe6;
+    }
+    .s2-food svg {
+      display: block;
+      margin: 0 auto 10px;
+    }
+    #s2-steak {
+      left: 1390px;
+      top: 330px;
+      width: 300px;
+    }
+    #s2-fish {
+      left: 1390px;
+      top: 620px;
+      width: 300px;
+    }
+  </style>
+  <div id="root" data-composition-id="s2" data-width="1920" data-height="1080" data-duration="7.8">
+    <div id="s2-stage">
+      <div class="kicker" id="s2-kicker">01 · APA ITU CREATINE</div>
+      <div id="s2-head"><span>Bahan</span><span class="teal">semula</span><span class="teal">jadi</span></div>
+
+      <svg id="s2-body" viewBox="0 0 300 600">
+        <g fill="#283040" stroke="#3a4458" stroke-width="3">
+          <circle cx="150" cy="62" r="44" />
+          <rect x="134" y="100" width="32" height="30" rx="8" />
+          <path d="M84 140 Q150 120 216 140 L226 330 Q150 352 74 330 Z" />
+        </g>
+        <g stroke="#283040" stroke-linecap="round" fill="none">
+          <line x1="90" y1="160" x2="44" y2="330" stroke-width="40" />
+          <line x1="210" y1="160" x2="256" y2="330" stroke-width="40" />
+          <line x1="118" y1="330" x2="110" y2="570" stroke-width="50" />
+          <line x1="182" y1="330" x2="190" y2="570" stroke-width="50" />
+        </g>
+        <g id="s2-muscles" fill="#ffb020">
+          <ellipse class="s2-m" cx="68" cy="235" rx="17" ry="44" transform="rotate(16 68 235)" />
+          <ellipse class="s2-m" cx="232" cy="235" rx="17" ry="44" transform="rotate(-16 232 235)" />
+          <ellipse class="s2-m" cx="122" cy="188" rx="30" ry="22" />
+          <ellipse class="s2-m" cx="178" cy="188" rx="30" ry="22" />
+          <ellipse class="s2-m" cx="115" cy="420" rx="21" ry="64" />
+          <ellipse class="s2-m" cx="185" cy="420" rx="21" ry="64" />
+        </g>
+      </svg>
+
+      <svg id="s2-lines" viewBox="0 0 1920 1080">
+        <defs>
+          <marker id="s2-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M0 0 L10 5 L0 10 Z" fill="#8b94a5" />
+          </marker>
+        </defs>
+        <path id="s2-l1" d="M1400 440 C1290 440 1220 480 1120 520" stroke="#8b94a5" stroke-width="5" fill="none" stroke-linecap="round" marker-end="url(#s2-arrow)" stroke-dasharray="320" stroke-dashoffset="320" />
+        <path id="s2-l2" d="M1400 720 C1290 720 1220 640 1120 590" stroke="#8b94a5" stroke-width="5" fill="none" stroke-linecap="round" marker-end="url(#s2-arrow)" stroke-dasharray="320" stroke-dashoffset="320" />
+      </svg>
+
+      <div class="s2-food" id="s2-steak">
+        <svg width="220" height="150" viewBox="0 0 220 150">
+          <path d="M28 74 Q18 22 80 16 Q150 8 192 48 Q222 84 192 122 Q150 160 90 146 Q38 136 28 74 Z" fill="#c8463d" />
+          <path d="M58 70 Q90 40 140 54 Q170 64 176 90" stroke="#f2b5a7" stroke-width="9" fill="none" stroke-linecap="round" />
+          <circle cx="78" cy="98" r="15" fill="#f3efe6" />
+          <circle cx="78" cy="98" r="7" fill="#d9d3c6" />
+        </svg>
+        Daging merah
+      </div>
+      <div class="s2-food" id="s2-fish">
+        <svg width="240" height="130" viewBox="0 0 240 130">
+          <path d="M20 65 Q80 8 160 40 L210 12 L200 65 L210 118 L160 90 Q80 122 20 65 Z" fill="#6fb7e8" />
+          <path d="M120 38 Q132 65 120 92" stroke="#3f84b8" stroke-width="6" fill="none" stroke-linecap="round" />
+          <circle cx="58" cy="58" r="8" fill="#0e1116" />
+        </svg>
+        Ikan
+      </div>
+
+      <div id="s2-made"><span>Badan</span><span>buat</span><span class="teal">sendiri</span></div>
+      <div id="s2-store"><span>Kebanyakannya</span><span>disimpan</span><br /><span class="big amber">dalam otot</span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const words = (sel, times, dur) =>
+        gsap.utils.toArray(sel).forEach((el, i) =>
+          tl.fromTo(el, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: dur || 0.15, ease: "power4.out" }, times[i]),
+        );
+
+      tl.fromTo("#s2-kicker", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4, ease: "expo.out" }, 0.08);
+      // "bahan semula jadi"
+      words("#s2-head span", [0.7, 0.97, 1.26]);
+
+      // "Badan kita buat sendiri": body builds in
+      tl.fromTo("#s2-body", { opacity: 0, y: 30, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "expo.out" }, 1.85);
+      words("#s2-made span", [1.92, 2.46, 2.64]);
+
+      // "daging merah dan ikan": food arrives, arrows feed the body
+      tl.fromTo("#s2-steak", { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 4.45);
+      tl.fromTo("#s2-l1", { strokeDashoffset: 320, opacity: 0 }, { strokeDashoffset: 0, opacity: 1, duration: 0.5, ease: "power2.inOut" }, 4.75);
+      tl.fromTo("#s2-fish", { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 5.18);
+      tl.fromTo("#s2-l2", { strokeDashoffset: 320, opacity: 0 }, { strokeDashoffset: 0, opacity: 1, duration: 0.5, ease: "power2.inOut" }, 5.4);
+
+      // "Kebanyakannya disimpan dalam otot": muscles light up
+      words("#s2-store span", [5.78, 6.5, 7.0]);
+      gsap.utils.toArray("#s2-muscles .s2-m").forEach((m, i) => {
+        tl.fromTo(m, { opacity: 0 }, { opacity: 0.92, duration: 0.35, ease: "power2.out" }, 6.95 + i * 0.05);
+      });
+
+      // Exit: blur swap
+      tl.fromTo("#s2-stage", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in" }, 7.6);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["s2"] = tl;
+    })();
+  </script>
+</template>

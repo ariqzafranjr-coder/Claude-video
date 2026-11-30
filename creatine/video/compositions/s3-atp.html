@@ -1,0 +1,254 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Outfit", "Inter", sans-serif;
+      color: #f3efe6;
+      overflow: hidden;
+    }
+    #s3-stage {
+      position: absolute;
+      inset: 0;
+    }
+    .kicker {
+      position: absolute;
+      left: 192px;
+      top: 140px;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #ffb020;
+    }
+    #s3-acts {
+      position: absolute;
+      left: 192px;
+      top: 300px;
+      width: 560px;
+    }
+    .s3-act {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      height: 150px;
+      font-size: 58px;
+      font-weight: 700;
+    }
+    .s3-act svg {
+      flex: none;
+    }
+    #s3-energy {
+      position: absolute;
+      left: 900px;
+      top: 230px;
+      font-size: 42px;
+      font-weight: 500;
+      color: #8b94a5;
+      white-space: nowrap;
+    }
+    #s3-atp {
+      position: absolute;
+      left: 892px;
+      top: 280px;
+      font-size: 150px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.04em;
+    }
+    #s3-atp span {
+      display: inline-block;
+    }
+    #s3-battery {
+      position: absolute;
+      left: 900px;
+      top: 470px;
+      width: 680px;
+      height: 280px;
+    }
+    #s3-plug {
+      position: absolute;
+      left: 560px;
+      top: 556px;
+      height: 108px;
+      padding: 0 34px 0 26px;
+      border-radius: 54px;
+      background: #ffb020;
+      color: #0e1116;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .s3-note {
+      position: absolute;
+      left: 900px;
+      top: 790px;
+      font-size: 56px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    #s3-low {
+      color: #ff5a4e;
+    }
+    #s3-fast {
+      color: #ffb020;
+    }
+    #s3-reps {
+      position: absolute;
+      left: 192px;
+      top: 330px;
+      width: 560px;
+    }
+    #s3-reps-label {
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #8b94a5;
+    }
+    #s3-slot {
+      position: relative;
+      height: 220px;
+      width: 330px;
+      overflow: hidden;
+    }
+    #s3-col {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+    #s3-col div {
+      height: 220px;
+      font-size: 220px;
+      font-weight: 800;
+      line-height: 220px;
+    }
+    #s3-plus {
+      margin-top: 18px;
+      display: inline-block;
+      padding: 14px 28px;
+      border-radius: 18px;
+      background: rgba(255, 176, 32, 0.14);
+      border: 3px solid #ffb020;
+      color: #ffb020;
+      font-size: 44px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    #s3-illus {
+      margin-top: 16px;
+      font-size: 28px;
+      color: #8b94a5;
+    }
+  </style>
+  <div id="root" data-composition-id="s3" data-width="1920" data-height="1080" data-duration="13.05">
+    <div id="s3-stage">
+      <div class="kicker" id="s3-kicker">02 · MACAM MANA IA BERFUNGSI</div>
+
+      <div id="s3-acts">
+        <div class="s3-act" id="s3-act1">
+          <svg width="130" height="90" viewBox="0 0 130 90">
+            <rect x="4" y="18" width="18" height="54" rx="5" fill="#f3efe6" />
+            <rect x="24" y="8" width="20" height="74" rx="6" fill="#f3efe6" />
+            <rect x="44" y="39" width="42" height="12" rx="4" fill="#8b94a5" />
+            <rect x="86" y="8" width="20" height="74" rx="6" fill="#f3efe6" />
+            <rect x="108" y="18" width="18" height="54" rx="5" fill="#f3efe6" />
+          </svg>
+          <span>Angkat berat</span>
+        </div>
+        <div class="s3-act" id="s3-act2">
+          <svg width="130" height="90" viewBox="0 0 130 90">
+            <line x1="6" y1="24" x2="56" y2="24" stroke="#8b94a5" stroke-width="8" stroke-linecap="round" />
+            <line x1="20" y1="45" x2="62" y2="45" stroke="#8b94a5" stroke-width="8" stroke-linecap="round" />
+            <line x1="6" y1="66" x2="56" y2="66" stroke="#8b94a5" stroke-width="8" stroke-linecap="round" />
+            <path d="M96 4 L72 50 H92 L84 86 L120 34 H98 L110 4 Z" fill="#ffb020" />
+          </svg>
+          <span>Pecut</span>
+        </div>
+      </div>
+
+      <div id="s3-reps">
+        <div id="s3-reps-label">REP</div>
+        <div id="s3-slot" data-layout-allow-overflow>
+          <div id="s3-col"><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div></div>
+        </div>
+        <div id="s3-plus">+ beberapa rep lagi</div>
+        <div id="s3-illus">Ilustrasi</div>
+      </div>
+
+      <div id="s3-energy">Tenaga segera</div>
+      <div id="s3-atp"><span>A</span><span>T</span><span>P</span></div>
+
+      <svg id="s3-battery" viewBox="0 0 680 280">
+        <rect x="6" y="6" width="620" height="268" rx="40" fill="#141922" stroke="#f3efe6" stroke-width="10" />
+        <rect x="636" y="96" width="34" height="88" rx="12" fill="#f3efe6" />
+        <rect id="s3-fill" x="30" y="30" width="572" height="220" rx="24" fill="#3dd6c3" />
+        <g id="s3-chev" fill="#0e1116" opacity="0">
+          <path d="M120 100 L160 140 L120 180 L100 180 L140 140 L100 100 Z" />
+          <path d="M190 100 L230 140 L190 180 L170 180 L210 140 L170 100 Z" />
+          <path d="M260 100 L300 140 L260 180 L240 180 L280 140 L240 100 Z" />
+        </g>
+      </svg>
+
+      <div id="s3-plug">
+        <svg width="44" height="56" viewBox="0 0 44 56"><path d="M28 0 L2 32 H20 L14 56 L42 22 H24 Z" fill="#0e1116" /></svg>
+        CREATINE
+      </div>
+
+      <div class="s3-note" id="s3-low">Cepat habis!</div>
+      <div class="s3-note" id="s3-fast">Isi semula, laju!</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const ease = "expo.out";
+
+      tl.fromTo("#s3-kicker", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4, ease }, 0.1);
+
+      // "angkat berat" / "pecut"
+      tl.fromTo("#s3-act1", { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.5, ease }, 0.7);
+      tl.fromTo("#s3-act1 svg", { y: 0 }, { y: -22, duration: 0.25, ease: "power2.out", yoyo: true, repeat: 1 }, 1.05);
+      tl.fromTo("#s3-act2", { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.45, ease }, 1.6);
+
+      // "otot guna tenaga segera": battery and label
+      tl.fromTo("#s3-battery", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.55, ease }, 2.15);
+      tl.fromTo("#s3-fill", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.7, ease: "power2.out" }, 2.9);
+      tl.fromTo("#s3-energy", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, 3.0);
+      // "bernama A-T-P": a letter per spoken letter
+      gsap.utils.toArray("#s3-atp span").forEach((el, i) => {
+        tl.fromTo(el, { opacity: 0, scale: 0.5, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.35, ease: "back.out(2)" }, [4.36, 4.8, 5.06][i]);
+      });
+      tl.fromTo("#s3-acts", { opacity: 1 }, { opacity: 0.32, duration: 0.4, ease: "power2.out", immediateRender: false }, 3.9);
+
+      // "Tapi ATP cepat habis": drains and turns red
+      tl.fromTo("#s3-fill", { scaleX: 1, fill: "#3dd6c3" }, { scaleX: 0.1, fill: "#ff5a4e", duration: 1.2, ease: "power2.in", immediateRender: false }, 6.3);
+      tl.fromTo("#s3-low", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power4.out" }, 6.95);
+
+      // "Kreatin tolong isi semula ... laju": the plug docks and refills fast
+      tl.fromTo("#s3-acts", { opacity: 0.32 }, { opacity: 0, duration: 0.3, ease: "power2.in", immediateRender: false }, 7.8);
+      tl.fromTo("#s3-plug", { opacity: 0, x: -420 }, { opacity: 1, x: 0, duration: 0.55, ease }, 8.1);
+      tl.fromTo("#s3-low", { opacity: 1 }, { opacity: 0, duration: 0.15, ease: "power2.in", immediateRender: false }, 8.85);
+      tl.fromTo("#s3-fast", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power4.out" }, 8.95);
+      tl.fromTo("#s3-fill", { scaleX: 0.1, fill: "#ff5a4e" }, { scaleX: 1, fill: "#ffb020", duration: 1.1, ease: "power3.out", immediateRender: false }, 9.2);
+      tl.fromTo("#s3-chev", { opacity: 0, x: -40 }, { opacity: 0.85, x: 260, duration: 1.1, ease: "power2.out" }, 9.25);
+      tl.fromTo("#s3-chev", { opacity: 0.85 }, { opacity: 0, duration: 0.2, ease: "power2.in", immediateRender: false }, 10.36);
+      tl.fromTo("#s3-plug", { opacity: 1, x: 0 }, { opacity: 0, x: -40, duration: 0.25, ease: "power2.in", immediateRender: false }, 10.55);
+
+      // "boleh buat beberapa rep lagi": the rep counter rolls past ten
+      tl.fromTo("#s3-reps", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease }, 10.85);
+      tl.fromTo("#s3-col", { y: -440 }, { y: -660, duration: 0.22, ease: "power3.out", immediateRender: false }, 11.85);
+      tl.fromTo("#s3-col", { y: -660 }, { y: -880, duration: 0.22, ease: "power3.out", immediateRender: false }, 12.2);
+      tl.set("#s3-col", { y: -440 }, 0);
+      tl.fromTo("#s3-plus", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.8)" }, 11.85);
+      tl.fromTo("#s3-illus", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 11.95);
+
+      // Exit: dip and shrink
+      tl.fromTo("#s3-stage", { opacity: 1, scale: 1 }, { opacity: 0, scale: 0.97, duration: 0.16, ease: "power2.in" }, 12.88);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["s3"] = tl;
+    })();
+  </script>
+</template>
