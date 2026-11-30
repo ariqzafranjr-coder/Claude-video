@@ -1,0 +1,158 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Outfit", "Inter", sans-serif;
+      color: #f3efe6;
+      overflow: hidden;
+    }
+    #s1-stage {
+      position: absolute;
+      inset: 0;
+    }
+    #s1-tub {
+      position: absolute;
+      left: 334px;
+      top: 340px;
+      width: 340px;
+      height: 421px;
+    }
+    #s1-puff {
+      position: absolute;
+      left: 504px;
+      top: 430px;
+      width: 0;
+      height: 0;
+    }
+    .s1-dot {
+      position: absolute;
+      left: -9px;
+      top: -9px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f3efe6;
+    }
+    #s1-kicker {
+      position: absolute;
+      left: 140px;
+      top: 800px;
+      font-size: 40px;
+      font-weight: 500;
+      color: #8b94a5;
+      letter-spacing: 0.02em;
+    }
+    #s1-title {
+      position: absolute;
+      left: 134px;
+      top: 850px;
+      font-size: 130px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    #s1-title span {
+      display: inline-block;
+    }
+    #s1-q {
+      position: absolute;
+      left: 712px;
+      top: 360px;
+      font-size: 230px;
+      font-weight: 800;
+      color: #ffb020;
+      line-height: 1;
+    }
+    #s1-sub {
+      position: absolute;
+      left: 140px;
+      top: 1010px;
+      font-size: 58px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    #s1-sub span {
+      display: inline-block;
+      margin-right: 0.24em;
+    }
+    #s1-sub .hl {
+      color: #ffb020;
+    }
+  </style>
+  <div id="root" data-composition-id="s1" data-width="1080" data-height="1920" data-duration="5.5">
+    <div id="s1-stage">
+      <svg id="s1-tub" viewBox="0 0 420 520" overflow="visible" data-layout-allow-overflow data-layout-ignore>
+        <ellipse cx="210" cy="500" rx="150" ry="14" fill="#000" opacity="0.35" />
+        <path d="M86 130 H334 L312 468 Q309 490 286 490 H134 Q111 490 108 468 Z" fill="#f3efe6" />
+        <path d="M86 130 H334 L332 160 H88 Z" fill="#d9d3c6" />
+        <rect x="122" y="238" width="176" height="150" rx="14" fill="#0e1116" />
+        <rect x="142" y="262" width="70" height="8" rx="4" fill="#ffb020" />
+        <text x="142" y="314" font-family="Outfit, Inter, sans-serif" font-size="27" font-weight="800" fill="#f3efe6">CREATINE</text>
+        <text x="142" y="350" font-family="Outfit, Inter, sans-serif" font-size="16" font-weight="600" fill="#8b94a5">MONOHYDRATE</text>
+        <g id="s1-lid">
+          <rect x="66" y="56" width="288" height="78" rx="20" fill="#ffb020" />
+          <rect x="66" y="112" width="288" height="22" rx="6" fill="#e09400" />
+        </g>
+      </svg>
+      <div id="s1-puff">
+        <div class="s1-dot"></div><div class="s1-dot"></div><div class="s1-dot"></div><div class="s1-dot"></div>
+        <div class="s1-dot"></div><div class="s1-dot"></div><div class="s1-dot"></div><div class="s1-dot"></div>
+        <div class="s1-dot"></div><div class="s1-dot"></div><div class="s1-dot"></div><div class="s1-dot"></div>
+        <div class="s1-dot"></div><div class="s1-dot"></div>
+      </div>
+      <div id="s1-kicker">Serbuk putih geng gym</div>
+      <div id="s1-title"><span>C</span><span>R</span><span>E</span><span>A</span><span>T</span><span>I</span><span>N</span><span>E</span></div>
+      <div id="s1-q">?</div>
+      <div id="s1-sub"><span>Apa</span><span>benda</span><span class="hl">sebenarnya?</span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      // Tub arrives
+      tl.fromTo("#s1-tub", { y: 14, scale: 1.04 }, { y: 0, scale: 1, duration: 0.8, ease: "expo.out" }, 0);
+      tl.fromTo("#s1-kicker", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 0.9);
+
+      // "serbuk" (1.58): lid pops, powder bursts
+      tl.fromTo(
+        "#s1-lid",
+        { rotation: 0, x: 0, y: 0 },
+        { rotation: -14, x: -36, y: -80, duration: 0.45, ease: "back.out(1.6)", transformOrigin: "50% 50%" },
+        1.45,
+      );
+      const dots = gsap.utils.toArray("#s1-puff .s1-dot");
+      const burst = [
+        [-110, -110, 1.0], [-55, -160, 0.8], [10, -185, 1.2], [75, -150, 0.7], [130, -105, 1.0],
+        [-160, -60, 0.6], [170, -55, 0.8], [-30, -125, 1.4], [50, -105, 0.9], [-90, -180, 0.6],
+        [110, -190, 0.7], [-140, -145, 0.9], [20, -215, 0.6], [150, -160, 1.1],
+      ];
+      dots.forEach((d, i) => {
+        const [bx, by, s] = burst[i];
+        const t0 = 1.55 + i * 0.012;
+        tl.fromTo(d, { x: 0, y: 0, scale: 0.3, opacity: 0 }, { x: bx, y: by, scale: s, opacity: 0.95, duration: 0.55, ease: "expo.out" }, t0);
+        tl.fromTo(d, { opacity: 0.95 }, { opacity: 0, y: by - 30, duration: 0.6, ease: "power2.in", immediateRender: false }, t0 + 0.55);
+      });
+
+      // "Itulah kreatin" (2.48): letters land one by one
+      gsap.utils.toArray("#s1-title span").forEach((el, i) => {
+        tl.fromTo(el, { opacity: 0, filter: "blur(10px)", y: 24 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.32, ease: "expo.out" }, 2.42 + i * 0.05);
+      });
+
+      // "Tapi" (3.67): question mark lands
+      tl.fromTo("#s1-q", { opacity: 0, scale: 0.4, rotation: -18 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.5, ease: "back.out(1.8)" }, 3.62);
+      // "apa benda sebenarnya" (4.22..)
+      gsap.utils.toArray("#s1-sub span").forEach((el, i) => {
+        tl.fromTo(el, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, ease: "power4.out" }, [4.2, 4.55, 4.8][i]);
+      });
+
+      // Exit: whip left
+      tl.fromTo("#s1-stage", { x: 0, opacity: 1, filter: "blur(0px)" }, { x: -260, opacity: 0, filter: "blur(14px)", duration: 0.28, ease: "power3.in" }, 5.2);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["s1"] = tl;
+    })();
+  </script>
+</template>

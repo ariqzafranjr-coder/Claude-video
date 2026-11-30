@@ -1,0 +1,264 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Outfit", "Inter", sans-serif;
+      color: #f3efe6;
+      overflow: hidden;
+    }
+    #s5-stage {
+      position: absolute;
+      inset: 0;
+    }
+    .kicker {
+      position: absolute;
+      left: 140px;
+      top: 300px;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #ffb020;
+    }
+    #s5-head {
+      position: absolute;
+      left: 140px;
+      top: 340px;
+      font-size: 90px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    #s5-head span {
+      display: inline-block;
+      margin-right: 0.22em;
+    }
+    #s5-prod {
+      position: absolute;
+      left: 140px;
+      top: 470px;
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+    #s5-prod .name {
+      font-size: 36px;
+      font-weight: 600;
+      line-height: 1.1;
+    }
+    #s5-prod .name b {
+      display: block;
+      font-size: 50px;
+      font-weight: 800;
+      color: #ffb020;
+    }
+    #s5-dose {
+      position: absolute;
+      left: 134px;
+      top: 590px;
+      font-size: 190px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    #s5-dose span {
+      display: inline-block;
+    }
+    #s5-perday {
+      position: absolute;
+      left: 612px;
+      top: 700px;
+      font-size: 52px;
+      font-weight: 600;
+      color: #8b94a5;
+    }
+    .s5-row-label {
+      position: absolute;
+      left: 140px;
+      font-size: 40px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    #s5-week-label {
+      top: 845px;
+    }
+    #s5-pill {
+      display: inline-block;
+      margin-left: 18px;
+      padding: 6px 20px;
+      border-radius: 14px;
+      background: #ffb020;
+      color: #0e1116;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      vertical-align: middle;
+    }
+    #s5-week {
+      position: absolute;
+      left: 140px;
+      top: 915px;
+      display: flex;
+      gap: 14px;
+    }
+    .s5-day {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 4px solid #3a4458;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 700;
+      color: #8b94a5;
+    }
+    .s5-day b {
+      position: absolute;
+      left: -10px;
+      right: -10px;
+      top: 80px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .s5-day i {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: #ffb020;
+    }
+    .s5-day svg {
+      position: absolute;
+      left: 14px;
+      top: 16px;
+    }
+    .s5-feature {
+      position: absolute;
+      left: 140px;
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-size: 40px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .s5-feature small {
+      display: block;
+      font-size: 30px;
+      font-weight: 500;
+      color: #8b94a5;
+    }
+    #s5-time {
+      top: 1050px;
+    }
+    #s5-water {
+      top: 1150px;
+    }
+  </style>
+  <div id="root" data-composition-id="s5" data-width="1080" data-height="1920" data-duration="10.35">
+    <div id="s5-stage">
+      <div class="kicker" id="s5-kicker">04 · CARA AMBIL</div>
+      <div id="s5-head"><span>Cara</span><span>ambil?</span></div>
+
+      <div id="s5-prod">
+        <svg width="80" height="92" viewBox="0 0 96 110">
+          <path d="M12 30 H84 L78 100 Q77 106 70 106 H26 Q19 106 18 100 Z" fill="#f3efe6" />
+          <rect x="8" y="8" width="80" height="26" rx="8" fill="#ffb020" />
+          <rect x="28" y="52" width="40" height="30" rx="5" fill="#0e1116" />
+        </svg>
+        <div class="name"><span id="s5-n1">Creatine</span><b id="s5-n2">Monohydrate</b></div>
+      </div>
+
+      <div id="s5-dose"><span id="s5-d1">3</span><span id="s5-d2">–5</span><span id="s5-d3" style="color: #ffb020">&nbsp;g</span></div>
+      <div id="s5-perday">sehari</div>
+
+      <div class="s5-row-label" id="s5-week-label">Setiap hari <span id="s5-pill">KONSISTEN</span></div>
+      <div id="s5-week">
+        <div class="s5-day"><b>Isn</b><i></i><svg width="44" height="40" viewBox="0 0 44 40"><path d="M4 21 L16 33 L40 6" stroke="#0e1116" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+        <div class="s5-day"><b>Sel</b><i></i><svg width="44" height="40" viewBox="0 0 44 40"><path d="M4 21 L16 33 L40 6" stroke="#0e1116" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+        <div class="s5-day"><b>Rab</b><i></i><svg width="44" height="40" viewBox="0 0 44 40"><path d="M4 21 L16 33 L40 6" stroke="#0e1116" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+        <div class="s5-day"><b>Kha</b><i></i><svg width="44" height="40" viewBox="0 0 44 40"><path d="M4 21 L16 33 L40 6" stroke="#0e1116" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+        <div class="s5-day"><b>Jum</b><i></i><svg width="44" height="40" viewBox="0 0 44 40"><path d="M4 21 L16 33 L40 6" stroke="#0e1116" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+        <div class="s5-day"><b>Sab</b><i></i><svg width="44" height="40" viewBox="0 0 44 40"><path d="M4 21 L16 33 L40 6" stroke="#0e1116" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+        <div class="s5-day"><b>Ahd</b><i></i><svg width="44" height="40" viewBox="0 0 44 40"><path d="M4 21 L16 33 L40 6" stroke="#0e1116" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+      </div>
+
+      <div class="s5-feature" id="s5-time">
+        <svg width="88" height="88" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="#171c25" stroke="#f3efe6" stroke-width="7" />
+          <line x1="60" y1="60" x2="60" y2="32" stroke="#f3efe6" stroke-width="7" stroke-linecap="round" />
+          <line id="s5-hand" x1="60" y1="60" x2="60" y2="20" stroke="#ffb020" stroke-width="5" stroke-linecap="round" />
+          <circle cx="60" cy="60" r="6" fill="#ffb020" />
+        </svg>
+        <div>Masa? <small>Tak penting sangat</small></div>
+      </div>
+
+      <div class="s5-feature" id="s5-water">
+        <svg width="76" height="88" viewBox="0 0 120 140">
+          <defs>
+            <clipPath id="s5-glass-clip"><path d="M20 12 H100 L90 128 Q89 134 82 134 H38 Q31 134 30 128 Z" /></clipPath>
+          </defs>
+          <g clip-path="url(#s5-glass-clip)">
+            <rect id="s5-wfill" x="0" y="30" width="120" height="110" fill="#3dd6c3" />
+          </g>
+          <path d="M20 12 H100 L90 128 Q89 134 82 134 H38 Q31 134 30 128 Z" fill="none" stroke="#f3efe6" stroke-width="6" stroke-linejoin="round" />
+        </svg>
+        <div>Minum air <span style="color: #3dd6c3">cukup</span></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const ease = "expo.out";
+      const blurIn = (sel, t, d) =>
+        tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: d || 0.16, ease: "power4.out" }, t);
+
+      tl.fromTo("#s5-kicker", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4, ease }, 0.06);
+      gsap.utils.toArray("#s5-head span").forEach((el, i) => blurIn(el, [0.2, 0.5][i]));
+
+      // "Kreatin monohidrat"
+      tl.fromTo("#s5-prod svg", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease }, 1.38);
+      blurIn("#s5-n1", 1.42);
+      blurIn("#s5-n2", 1.83);
+
+      // "tiga hingga lima gram sehari"
+      tl.fromTo("#s5-d1", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease }, 2.72);
+      tl.fromTo("#s5-d2", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease }, 3.66);
+      tl.fromTo("#s5-d3", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease }, 4.0);
+      blurIn("#s5-perday", 4.3);
+
+      // "setiap hari": the week fills, a tick per day
+      blurIn("#s5-week-label", 4.9);
+      tl.set("#s5-pill", { opacity: 0 }, 0);
+      tl.fromTo("#s5-week", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.35, ease }, 4.92);
+      gsap.utils.toArray("#s5-week .s5-day").forEach((d, i) => {
+        const t = 5.05 + i * 0.085;
+        tl.fromTo(d.querySelector("i"), { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: "back.out(2)" }, t);
+        tl.fromTo(d.querySelector("svg"), { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2)" }, t + 0.06);
+      });
+
+      // "Masa tak penting sangat": the clock hand sweeps
+      tl.fromTo("#s5-time", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.45, ease }, 6.02);
+      tl.fromTo("#s5-hand", { rotation: 0, svgOrigin: "60 60" }, { rotation: 540, svgOrigin: "60 60", duration: 1.2, ease: "power2.inOut" }, 6.15);
+
+      // "Yang penting konsisten"
+      tl.fromTo("#s5-pill", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)", immediateRender: false }, 8.28);
+      gsap.utils.toArray("#s5-week .s5-day").forEach((d, i) => {
+        tl.fromTo(d, { scale: 1 }, { scale: 1.1, duration: 0.14, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, 8.35 + i * 0.05);
+      });
+
+      // "dan minum air cukup": the glass fills
+      tl.fromTo("#s5-water", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.45, ease }, 9.15);
+      tl.fromTo("#s5-wfill", { y: 112 }, { y: 0, duration: 0.8, ease: "power2.out" }, 9.35);
+
+      // Exit: blur swap
+      tl.fromTo("#s5-stage", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in" }, 10.15);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["s5"] = tl;
+    })();
+  </script>
+</template>

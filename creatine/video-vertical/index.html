@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ms">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Creatine dalam 60 Saat (9:16)</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #0e1116;
+        --ground-2: #171c25;
+        --ink: #f3efe6;
+        --muted: #8b94a5;
+        --accent: #ffb020;
+        --teal: #3dd6c3;
+        --red: #ff5a4e;
+        --font-display: "Outfit", "Inter", sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        font-family: var(--font-display);
+        color: var(--ink);
+      }
+      #bg {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(1000px 1100px at 65% 35%, rgba(255, 176, 32, 0.07), transparent 60%),
+          radial-gradient(900px 900px at 20% 85%, rgba(61, 214, 195, 0.05), transparent 60%),
+          var(--ground);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="60"
+      data-width="1080"
+      data-height="1920"
+      data-fps="30"
+    >
+      <div id="bg" class="clip" data-start="0" data-duration="60" data-track-index="0"></div>
+
+      <!-- Scenes, back to back, timed to the voiceover's word timings -->
+      <div id="s1" class="clip" data-composition-id="s1" data-composition-src="compositions/s1-hook.html"
+        data-start="0" data-duration="5.5" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s2" class="clip" data-composition-id="s2" data-composition-src="compositions/s2-apa.html"
+        data-start="5.5" data-duration="7.8" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s3" class="clip" data-composition-id="s3" data-composition-src="compositions/s3-atp.html"
+        data-start="13.3" data-duration="13.05" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s4" class="clip" data-composition-id="s4" data-composition-src="compositions/s4-kebaikan.html"
+        data-start="26.35" data-duration="8.45" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s5" class="clip" data-composition-id="s5" data-composition-src="compositions/s5-cara.html"
+        data-start="34.8" data-duration="10.35" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s6" class="clip" data-composition-id="s6" data-composition-src="compositions/s6-mitos.html"
+        data-start="45.15" data-duration="7.95" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s7" class="clip" data-composition-id="s7" data-composition-src="compositions/s7-penutup.html"
+        data-start="53.1" data-duration="6.9" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+
+      <!-- Persistent progress line over every scene -->
+      <div id="hud" class="clip" data-composition-id="hud" data-composition-src="compositions/hud.html"
+        data-start="0" data-duration="60" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+
+      <!-- Voice, music, effects: one lane each -->
+      <audio id="vo" class="clip" src="assets/audio/voiceover.mp3" data-start="0" data-duration="58.12" data-track-index="3" data-volume="1"></audio>
+      <audio id="bgm" class="clip" src="assets/audio/music.mp3" data-start="0" data-duration="60" data-track-index="4"
+        data-volume="0.16" data-fade-in="1.2" data-fade-out="2.5"></audio>
+
+      <audio id="sfx-w1" class="clip" src="assets/audio/whoosh-short.mp3" data-start="5.38" data-duration="0.57" data-track-index="5" data-volume="0.22"></audio>
+      <audio id="sfx-w2" class="clip" src="assets/audio/whoosh.mp3" data-start="13.18" data-duration="0.57" data-track-index="5" data-volume="0.2"></audio>
+      <audio id="sfx-p1" class="clip" src="assets/audio/pop.mp3" data-start="17.68" data-duration="0.72" data-track-index="5" data-volume="0.25"></audio>
+      <audio id="sfx-w3" class="clip" src="assets/audio/whoosh-short.mp3" data-start="26.23" data-duration="0.57" data-track-index="5" data-volume="0.2"></audio>
+      <audio id="sfx-p2" class="clip" src="assets/audio/pop.mp3" data-start="32.88" data-duration="0.72" data-track-index="5" data-volume="0.22"></audio>
+      <audio id="sfx-w4" class="clip" src="assets/audio/whoosh.mp3" data-start="34.68" data-duration="0.57" data-track-index="5" data-volume="0.2"></audio>
+      <audio id="sfx-p3" class="clip" src="assets/audio/pop.mp3" data-start="37.6" data-duration="0.72" data-track-index="5" data-volume="0.22"></audio>
+      <audio id="sfx-w5" class="clip" src="assets/audio/whoosh-short.mp3" data-start="45.03" data-duration="0.57" data-track-index="5" data-volume="0.2"></audio>
+      <audio id="sfx-e1" class="clip" src="assets/audio/error.mp3" data-start="47.5" data-duration="1.0" data-track-index="5" data-volume="0.16" data-fade-out="0.4"></audio>
+      <audio id="sfx-w6" class="clip" src="assets/audio/whoosh.mp3" data-start="52.98" data-duration="0.57" data-track-index="5" data-volume="0.2"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

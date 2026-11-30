@@ -1,6 +1,12 @@
 # Creatine dalam 60 Saat
 
-Video explainer faceless, 16:9 (1920×1080, 30 fps), 60 saat, Bahasa Melayu santai.
+Video explainer faceless, 60 saat, Bahasa Melayu santai, dalam dua format:
+
+- `video/`: 16:9 (1920×1080, 30 fps)
+- `video-vertical/`: 9:16 (1080×1920, 30 fps) untuk TikTok, Reels dan Shorts. Audio dan masa
+  sama, layout disusun semula secara menegak. Semua teks berada dalam kawasan selamat
+  (288–1248 px dari atas, 120–888 px dari kiri), supaya tak tertutup butang aplikasi.
+
 Dibina dengan [HyperFrames](https://hyperframes.heygen.com): HTML + GSAP dirender ke MP4.
 
 ## Struktur
@@ -31,6 +37,9 @@ tepat bila suara menyebutnya. Kalau voiceover dijana semula, masa ini perlu dike
 cd creatine/video
 npx --yes hyperframes@0.10.1 check
 npx --yes hyperframes@0.10.1 render --quality looks -o ../creatine_preview.mp4
+
+cd ../video-vertical
+npx --yes hyperframes@0.10.1 render --quality looks -o ../creatine_preview_9x16.mp4
 ```
 
 Untuk versi akhir guna `--quality delivery`.

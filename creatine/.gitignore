@@ -1,6 +1,6 @@
 # HyperFrames local state, snapshots and caches
-video/.hyperframes/
-render.log
+*/.hyperframes/
+render*.log
 # Render scratch folders
 work-*/
 .*.hf-transaction-*/
