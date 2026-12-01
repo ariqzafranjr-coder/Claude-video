@@ -1,0 +1,5 @@
+{
+  "bpm": 120,
+  "fps": 30,
+  "scenes": { "hook": 0, "shapes": 8, "type": 16, "geo": 28, "tunnel": 36, "count": 44, "finale": 48, "end": 64 }
+}
