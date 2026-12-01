@@ -1,8 +1,8 @@
 import React from "react";
 import { AbsoluteFill, spring, useCurrentFrame } from "remotion";
-import { ANTON, b, C, E, INTER, MONO, WEIGHTS, shake, tw } from "../theme";
+import { ANTON, b, C, E, INTER, MONO, shake, tw } from "../theme";
 
-const ROW = "ULTRA / MOTION / DESIGN / TYPE / ";
+const ROW = "ULTRA 2.0 / UMAT / LEGACY / TALENT / RESILIENCE / ASPIRATION / ";
 const ROW_STYLES = [
   { color: C.green },
   { color: "transparent", WebkitTextStroke: `3px ${C.lav}` },
@@ -39,62 +39,45 @@ const Marquee: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 
-// B: letters drop in with squash & stretch and a purple extrusion, then weight waves through WEIGHT
-const Weight: React.FC<{ f: number }> = ({ f }) => {
-  const extrude = Array.from({ length: 22 }, (_, i) => `${i + 1}px ${i + 1}px 0 ${i > 18 ? "#14042F" : C.purple}`).join(",");
-  const up = tw(f, 30, 40, 0, 1, E.expo);
-  return (
-    <AbsoluteFill style={{ background: C.bg, display: "flex", alignItems: "center", justifyContent: "center", translate: shake(f, [0, 3, 6, 9], 10) }}>
-      <div style={{ display: "flex", translate: `0 ${-150 * up}px`, scale: 1 - 0.22 * up }}>
-        {"TYPE".split("").map((ch, i) => {
-          const s = spring({ frame: f - i * 2, fps: 30, config: { damping: 9, stiffness: 260 } });
+// B: the acronym. U-L-T-R-A drop into a column, then each letter grows into its word.
+const ROWS: { l: string; rest: string; join?: string }[] = [
+  { l: "U", rest: "MAT", join: "," },
+  { l: "L", rest: "EGACY", join: "for" },
+  { l: "T", rest: "ALENT", join: "," },
+  { l: "R", rest: "ESILIENCE", join: "&" },
+  { l: "A", rest: "SPIRATION" },
+];
+const REVEAL = [2, 2.5, 3, 3.5, 4]; // beats (from the start of B) at which each word opens
+const ROW_H = 178;
+
+const Acronym: React.FC<{ f: number }> = ({ f }) => {
+  const extrude = Array.from({ length: 10 }, (_, i) => `${i + 1}px ${i + 1}px 0 ${C.purple}`).join(",");
+  const word: React.CSSProperties = { fontFamily: INTER, fontWeight: 900, fontSize: 168, lineHeight: `${ROW_H}px`, letterSpacing: "-0.02em", whiteSpace: "nowrap" };
+  const content = (
+    <AbsoluteFill style={{ background: `radial-gradient(ellipse at 30% 50%, #24094F, ${C.bg} 70%)`, translate: shake(f, [0, 3, 6, 9, 12], 10) }}>
+      <div style={{ position: "absolute", left: 366, top: 95, width: 10, height: ROW_H * 5, background: C.green, boxShadow: `0 0 30px ${C.green}`, scale: `1 ${tw(f, 14, 34, 0, 1, E.expo)}`, transformOrigin: "top" }} />
+      <div style={{ position: "absolute", right: 120, top: 120, fontFamily: MONO, fontSize: 26, letterSpacing: "0.4em", color: C.lav, opacity: tw(f, b(2), b(2) + 6, 0, 1) }}>U.L.T.R.A</div>
+      <div style={{ position: "absolute", left: 420, top: 95, scale: tw(f, b(4), b(8), 1, 1.04, (t) => t), transformOrigin: "left center" }}>
+        {ROWS.map((r, i) => {
+          const s = spring({ frame: f - i * 3, fps: 30, config: { damping: 10, stiffness: 240 } });
           const squash = s > 1 ? 1 - (s - 1) * 1.6 : 1 + (1 - s) * 0.7;
+          const open = tw(f, b(REVEAL[i]), b(REVEAL[i]) + 9, 0, 1, E.expo);
           return (
-            <div key={i} style={{ fontFamily: INTER, fontWeight: 900, fontSize: 400, lineHeight: 1, color: C.white, textShadow: extrude, translate: `0 ${(1 - s) * -650}px`, scale: `${2 - squash} ${squash}`, transformOrigin: "bottom" }}>
-              {ch}
+            <div key={i} style={{ display: "flex", alignItems: "baseline", height: ROW_H }}>
+              <div style={{ ...word, color: C.green, textShadow: extrude, translate: `0 ${(1 - s) * -700}px`, scale: `${2 - squash} ${squash}`, transformOrigin: "bottom" }}>{r.l}</div>
+              <div style={{ overflow: "hidden", display: "flex", alignItems: "baseline", gap: 26, paddingRight: 30 }}>
+                <div style={{ ...word, color: C.white, translate: `${(open - 1) * 110}% 0`, opacity: open }}>{r.rest}</div>
+                {r.join && (
+                  <div style={{ fontFamily: INTER, fontWeight: 300, fontStyle: "italic", fontSize: 84, color: C.lav, opacity: tw(f, b(REVEAL[i]) + 5, b(REVEAL[i]) + 10, 0, 1) }}>{r.join}</div>
+                )}
+              </div>
             </div>
           );
         })}
       </div>
-      {f >= 30 && (
-        <div style={{ position: "absolute", top: 640, display: "flex", alignItems: "baseline", gap: 40, opacity: tw(f, 30, 34, 0, 1) }}>
-          <div style={{ fontFamily: MONO, fontSize: 40, color: C.lav, letterSpacing: "0.3em" }}>HAS</div>
-          <div style={{ display: "flex" }}>
-            {"WEIGHT".split("").map((ch, i) => {
-              const wave = (Math.sin((f - 30) * 0.32 - i * 0.75) + 1) / 2;
-              return (
-                <span key={i} style={{ fontFamily: INTER, fontSize: 230, lineHeight: 1, color: C.green, fontWeight: WEIGHTS[Math.round(wave * (WEIGHTS.length - 1))] }}>
-                  {ch}
-                </span>
-              );
-            })}
-          </div>
-        </div>
-      )}
     </AbsoluteFill>
   );
-};
-
-// C: masked line reveals, inversion on the beat, sliced exit
-const Stack: React.FC<{ f: number }> = ({ f }) => {
-  const inv = f >= b(2);
-  const lines = [
-    { t: "BIG", s: { color: inv ? C.deep : C.white } },
-    { t: "BOLD", s: { color: inv ? C.white : C.green } },
-    { t: "BRAVE", s: { color: "transparent", WebkitTextStroke: `5px ${inv ? C.deep : C.lav}` } },
-  ];
-  const content = (
-    <AbsoluteFill style={{ background: inv ? C.green : C.deep, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-      {lines.map((l, i) => (
-        <div key={i} style={{ overflow: "hidden", height: 300, width: "100%", textAlign: "center" }}>
-          <div style={{ fontFamily: ANTON, fontSize: 330, lineHeight: "300px", letterSpacing: "0.02em", translate: `${(i % 2 ? 1 : -1) * tw(f, b(2), b(2) + 8, 0, 90, E.expo)}px ${tw(f, i * 3, i * 3 + 10, 300, 0, E.expo)}px`, ...l.s }}>
-            {l.t}
-          </div>
-        </div>
-      ))}
-    </AbsoluteFill>
-  );
-  const out = b(4) - 11;
+  const out = b(8) - 11;
   if (f < out) return content;
   // slice exit: 12 strips leave alternately left and right
   return (
@@ -111,6 +94,5 @@ const Stack: React.FC<{ f: number }> = ({ f }) => {
 export const Type: React.FC = () => {
   const f = useCurrentFrame();
   if (f < b(4)) return <Marquee f={f} />;
-  if (f < b(8)) return <Weight f={f - b(4)} />;
-  return <Stack f={f - b(8)} />;
+  return <Acronym f={f - b(4)} />;
 };

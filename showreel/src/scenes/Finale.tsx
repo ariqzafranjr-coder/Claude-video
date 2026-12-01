@@ -2,8 +2,10 @@ import React from "react";
 import { AbsoluteFill, random, useCurrentFrame } from "remotion";
 import { b, C, E, INTER, MONO, kick, shake, tw } from "../theme";
 
-const TAG = "MOTION DESIGN REEL • 2026";
+const TAG = "UMAT  ·  4—6 DECEMBER 2026";
+const SOON = "COMING SOON";
 export const GLITCH = b(10);
+export const LAST_HIT = b(14);
 
 const Particles: React.FC<{ f: number }> = ({ f }) => (
   <AbsoluteFill>
@@ -58,16 +60,13 @@ const Logo: React.FC<{ f: number }> = ({ f }) => {
 export const Finale: React.FC = () => {
   const f = useCurrentFrame();
   const end = b(16);
-  // CRT power-off in the last frames
-  const sy = tw(f, end - 12, end - 6, 1, 0.004, E.in);
-  const sx = tw(f, end - 6, end - 1, 1, 0, E.in);
-  const shown = Math.floor(tw(f, 40, 70, 0, TAG.length, (t) => t));
+  const shown = Math.floor(tw(f, 56, 80, 0, TAG.length, (t) => t));
   const corner = (s: React.CSSProperties) => <div style={{ position: "absolute", width: 70, height: 70, borderColor: C.lav, borderStyle: "solid", borderWidth: 0, ...s }} />;
   const frameIn = tw(f, 46, 62, 1.25, 1, E.expo);
 
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <AbsoluteFill style={{ scale: `${sx} ${sy}`, filter: f > end - 12 ? `brightness(${tw(f, end - 12, end - 4, 1, 3)})` : undefined, overflow: "hidden" }}>
+      <AbsoluteFill style={{ overflow: "hidden" }}>
         <AbsoluteFill style={{ background: C.bg }} />
         <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 58%, rgba(123,44,255,0.55), transparent 62%)", opacity: 0.7 + 0.3 * kick(f, 6) }} />
         {/* perspective grid floor */}
@@ -75,25 +74,35 @@ export const Finale: React.FC = () => {
         <AbsoluteFill style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ fontFamily: INTER, fontWeight: 900, fontSize: 1000, color: "transparent", WebkitTextStroke: `2px ${C.purple}`, opacity: 0.22, scale: tw(f, 0, end, 1.05, 1.3, (t) => t) }}>2.0</div>
         </AbsoluteFill>
-        {[0, 5].map((d, i) => (
+        {[0, 5, LAST_HIT].map((d, i) => (
           <AbsoluteFill key={i} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <div style={{ width: 300, height: 300, borderRadius: "50%", border: `${14 - i * 6}px solid ${i ? C.purple : C.green}`, scale: tw(f, d, d + 26, 0, 8, E.out), opacity: tw(f, d, d + 26, 1, 0) }} />
+            <div style={{ width: 300, height: 300, borderRadius: "50%", border: `${i === 1 ? 8 : 14}px solid ${i === 1 ? C.purple : C.green}`, scale: tw(f, d, d + 26, 0, 8, E.out), opacity: tw(f, d, d + 26, 1, 0) }} />
           </AbsoluteFill>
         ))}
         <Particles f={f} />
-        <AbsoluteFill style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", translate: shake(f, [0, GLITCH], 30) }}>
-          <Logo f={f} />
+        <AbsoluteFill style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", translate: shake(f, [0, GLITCH, LAST_HIT], 30) }}>
+          <div style={{ scale: 1 + 0.05 * tw(f, LAST_HIT, LAST_HIT + 10, 1, 0) }}>
+            <Logo f={f} />
+          </div>
           <div style={{ width: 1040, height: 12, marginTop: 34, background: `linear-gradient(90deg, ${C.green}, ${C.purple})`, scale: `${tw(f, 22, 40, 0, 1, E.expo)} 1`, transformOrigin: "left", boxShadow: `0 0 30px ${C.green}` }} />
-          <div style={{ marginTop: 40, height: 40, fontFamily: MONO, fontSize: 30, letterSpacing: "0.55em", color: C.lav }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 28, marginTop: 44 }}>
+            <div style={{ width: 22, height: 22, borderRadius: "50%", background: C.green, boxShadow: `0 0 24px ${C.green}`, scale: tw(f, 30, 36, 0, 1, E.back) * (0.8 + 0.3 * kick(f, 6)) }} />
+            <div style={{ display: "flex", fontFamily: INTER, fontWeight: 800, fontSize: 92, letterSpacing: "0.32em", color: C.white }}>
+              {SOON.split("").map((ch, i) => (
+                <span key={i} style={{ display: "inline-block", whiteSpace: "pre", translate: `0 ${tw(f, 32 + i * 1.5, 44 + i * 1.5, 60, 0, E.expo)}px`, opacity: tw(f, 32 + i * 1.5, 38 + i * 1.5, 0, 1), color: f >= LAST_HIT && f < LAST_HIT + 8 ? C.green : C.white }}>{ch}</span>
+              ))}
+            </div>
+          </div>
+          <div style={{ marginTop: 26, height: 40, fontFamily: MONO, fontSize: 30, letterSpacing: "0.4em", color: C.lav }}>
             {TAG.slice(0, shown)}
             <span style={{ color: C.green, opacity: f % 16 < 8 ? 1 : 0 }}>▌</span>
           </div>
         </AbsoluteFill>
         <AbsoluteFill style={{ scale: frameIn, opacity: tw(f, 46, 52, 0, 1) }}>
-          {corner({ left: 200, top: 190, borderLeftWidth: 5, borderTopWidth: 5 })}
-          {corner({ right: 200, top: 190, borderRightWidth: 5, borderTopWidth: 5 })}
-          {corner({ left: 200, bottom: 190, borderLeftWidth: 5, borderBottomWidth: 5 })}
-          {corner({ right: 200, bottom: 190, borderRightWidth: 5, borderBottomWidth: 5 })}
+          {corner({ left: 150, top: 110, borderLeftWidth: 5, borderTopWidth: 5 })}
+          {corner({ right: 150, top: 110, borderRightWidth: 5, borderTopWidth: 5 })}
+          {corner({ left: 150, bottom: 110, borderLeftWidth: 5, borderBottomWidth: 5 })}
+          {corner({ right: 150, bottom: 110, borderRightWidth: 5, borderBottomWidth: 5 })}
         </AbsoluteFill>
         <AbsoluteFill style={{ background: C.white, opacity: tw(f, 0, 6, 0.9, 0) }} />
       </AbsoluteFill>

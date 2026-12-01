@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { ANTON, b, C, E, shake, tw } from "../theme";
+import { ANTON, b, C, E, MONO, shake, tw } from "../theme";
 
 const NUMS = [
   { n: "3", bg: C.deep, fg: C.green },
@@ -24,6 +24,9 @@ export const Countdown: React.FC = () => {
         </svg>
         <div style={{ fontFamily: ANTON, fontSize: 760, lineHeight: 1, color: fg, scale: tw(lf, 0, 6, 1.7, 1, E.expo) * (1 + lf * 0.004), rotate: `${tw(lf, 0, 6, -14, 0, E.expo)}deg`, textShadow: `${-split}px 0 ${C.purple}, ${split}px 0 ${C.green}` }}>
           {n}
+        </div>
+        <div style={{ position: "absolute", bottom: 70, fontFamily: MONO, fontSize: 34, letterSpacing: "0.5em", color: fg, opacity: tw(lf, 2, 6, 0, 1) }}>
+          {n === "1" ? "DAY TO GO" : "DAYS TO GO"}
         </div>
       </AbsoluteFill>
     );

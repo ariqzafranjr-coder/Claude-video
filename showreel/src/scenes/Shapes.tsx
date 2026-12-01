@@ -57,9 +57,10 @@ export const Shapes: React.FC<{ lead: number }> = ({ lead }) => {
   const grow = spring({ frame: f - b(4) - 6, fps: 30, config: { damping: 12, stiffness: 120 } });
   const w = tw(f, b(7), b(7) + 13, 560, 2400, E.inOut);
   const h = tw(f, b(7), b(7) + 13, 560, 8, E.inOut);
-  const wi = f < b(6) ? 0 : f < b(6.5) ? 1 : 2;
-  const word = ["SHAPE", "SHIFT", "FORM"][wi];
-  const wf = f - b([5, 6, 6.5][wi]);
+  // U-L-T-R-A, one letter per half-beat
+  const wi = Math.max(0, Math.min(4, Math.floor((f - b(4.5)) / (BEAT / 2))));
+  const word = "ULTRA"[wi];
+  const wf = f - b(4.5 + wi / 2);
   const bgFlat = tw(f, b(6.5), b(7.5), 0, 1);
 
   return (
@@ -76,8 +77,8 @@ export const Shapes: React.FC<{ lead: number }> = ({ lead }) => {
       {f >= b(4) && (
         <AbsoluteFill style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ width: w, height: h, borderRadius: 9999, background: C.green, scale: grow * (1 + 0.06 * kick(f) * (f < b(7) ? 1 : 0)), boxShadow: `0 0 ${60 + 60 * kick(f)}px ${C.green}`, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-            {f >= b(5) && f < b(7) && (
-              <div style={{ fontFamily: ANTON, fontSize: 190, color: C.deep, scale: tw(wf, 0, 5, 1.5, 1, E.expo) }}>{word}</div>
+            {f >= b(4.5) && f < b(7) && (
+              <div style={{ fontFamily: ANTON, fontSize: 380, lineHeight: 1, color: C.deep, scale: tw(wf, 0, 5, 1.7, 1, E.expo), rotate: `${tw(wf, 0, 5, wi % 2 ? 10 : -10, 0, E.expo)}deg` }}>{word}</div>
             )}
           </div>
         </AbsoluteFill>

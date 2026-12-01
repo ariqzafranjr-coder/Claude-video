@@ -1,7 +1,7 @@
 {
   "name": "ultra-showreel",
   "version": "1.0.0",
-  "description": "ULTRA 2.0 motion showreel",
+  "description": "ULTRA 2.0 - Coming Soon teaser (UMAT, 4-6 December 2026)",
   "repository": {},
   "license": "UNLICENSED",
   "engines": {
@@ -29,7 +29,8 @@
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc",
     "music": "python3 music.py public/music.wav",
-    "render": "npm run music && remotion render Showreel out/ULTRA-2.0-showreel.mp4 --codec=h264 --crf=17"
+    "render": "npm run music && remotion render Showreel out/ULTRA-2.0-coming-soon.mp4 --codec=h264 --crf=17",
+    "preview": "npm run music && remotion render Showreel out/ULTRA-2.0-PREVIEW.mp4 --scale=0.5 --crf=23"
   },
   "allowScripts": {
     "esbuild": false

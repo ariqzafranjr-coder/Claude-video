@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, random, useCurrentFrame } from "remotion";
 import { ANTON, BEAT, b, C, E, MONO, kick, tw } from "../theme";
 
-const WORDS = ["SPEED", "RHYTHM", "FLOW", "PULSE", "ENERGY", "IMPACT", "FORCE", "POWER"];
+const WORDS = ["SAVE", "THE", "DATE", "4", "5", "6", "DECEMBER", "2026"];
 
 export const Geo: React.FC<{ lead: number }> = ({ lead }) => {
   const f = Math.max(0, useCurrentFrame() - lead);
@@ -14,14 +14,13 @@ export const Geo: React.FC<{ lead: number }> = ({ lead }) => {
   const bg = flip ? C.green : C.bg;
   const line = flip ? C.deep : C.green;
   const ring = C.purple;
-  const text = flip ? C.deep : C.white;
   const progress = tw(f, 0, b(8) - 4, 0, 1, (t) => t);
   const circ = 2 * Math.PI * 470;
 
   return (
     <AbsoluteFill style={{ background: bg, overflow: "hidden" }}>
       <div style={{ position: "absolute", left: -200, top: 120, fontFamily: ANTON, fontSize: 900, lineHeight: 1, color: "transparent", WebkitTextStroke: `2px ${line}`, opacity: 0.18, whiteSpace: "nowrap", translate: `${-f * 6}px 0` }}>
-        RHYTHM RHYTHM
+        DECEMBER 2026
       </div>
       <svg width="1920" height="1080" style={{ position: "absolute" }}>
         <g transform={`translate(960 540) rotate(${f * 0.5})`}>
@@ -44,12 +43,12 @@ export const Geo: React.FC<{ lead: number }> = ({ lead }) => {
         </g>
       </svg>
       <AbsoluteFill style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div style={{ fontFamily: ANTON, fontSize: 190, lineHeight: 1, color: beat % 2 ? "transparent" : C.white, WebkitTextStroke: beat % 2 ? `5px ${flip ? C.white : C.green}` : undefined, scale: tw(lf, 0, 5, 1.6, 1, E.expo), rotate: `${tw(lf, 0, 5, beat % 2 ? 8 : -8, 0, E.expo)}deg`, textShadow: beat % 2 ? undefined : `0 0 40px ${C.purple}` }}>
+        <div style={{ fontFamily: ANTON, fontSize: WORDS[beat].length < 2 ? 400 : WORDS[beat].length > 4 ? 160 : 200, lineHeight: 1, color: beat % 2 ? "transparent" : C.white, WebkitTextStroke: beat % 2 ? `5px ${flip ? C.white : C.green}` : undefined, scale: tw(lf, 0, 5, 1.6, 1, E.expo), rotate: `${tw(lf, 0, 5, beat % 2 ? 8 : -8, 0, E.expo)}deg`, textShadow: beat % 2 ? undefined : `0 0 40px ${C.purple}` }}>
           {WORDS[beat]}
         </div>
       </AbsoluteFill>
-      <div style={{ position: "absolute", top: 830, width: "100%", textAlign: "center", fontFamily: MONO, fontSize: 26, letterSpacing: "0.4em", color: text }}>
-        ENERGY {String(Math.round(progress * 100)).padStart(3, "0")}%
+      <div style={{ position: "absolute", top: 676, width: "100%", textAlign: "center", fontFamily: MONO, fontSize: 20, letterSpacing: "0.3em", color: C.green }}>
+        4 — 6 DECEMBER 2026
       </div>
     </AbsoluteFill>
   );

@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { b, C, FPS, MONO, S, tw } from "./theme";
+import { b, C, MONO, S, tw } from "./theme";
 
 export const Grain: React.FC = () => {
   const f = useCurrentFrame();
@@ -22,10 +22,10 @@ export const Vignette: React.FC = () => (
 );
 
 const LABELS: [number, string][] = [
-  [S.shapes, "02 — SHAPE"],
-  [S.type, "03 — TYPE"],
-  [S.geo, "04 — RHYTHM"],
-  [S.tunnel, "05 — DEPTH"],
+  [S.shapes, "02 — UMAT"],
+  [S.type, "03 — LEGACY"],
+  [S.geo, "04 — SAVE THE DATE"],
+  [S.tunnel, "05 — 3 DAYS TO GO"],
 ];
 
 // showreel chrome: corner brackets, timecode, section label
@@ -34,8 +34,6 @@ export const Hud: React.FC = () => {
   const op = tw(f, b(S.shapes), b(S.shapes) + 8, 0, 1) * tw(f, b(S.count) - 4, b(S.count), 1, 0);
   if (op <= 0) return null;
   const label = [...LABELS].reverse().find(([s]) => f >= b(s))?.[1] ?? "";
-  const sec = Math.floor(f / FPS);
-  const tc = `00:${String(sec).padStart(2, "0")}:${String(f % FPS).padStart(2, "0")}`;
   const txt: React.CSSProperties = { position: "absolute", fontFamily: MONO, fontSize: 22, letterSpacing: "0.2em", color: C.white };
   const corner = (s: React.CSSProperties) => (
     <div style={{ position: "absolute", width: 46, height: 46, borderColor: C.green, borderStyle: "solid", borderWidth: 0, ...s }} />
@@ -46,11 +44,11 @@ export const Hud: React.FC = () => {
       {corner({ right: 48, top: 48, borderRightWidth: 4, borderTopWidth: 4 })}
       {corner({ left: 48, bottom: 48, borderLeftWidth: 4, borderBottomWidth: 4 })}
       {corner({ right: 48, bottom: 48, borderRightWidth: 4, borderBottomWidth: 4 })}
-      <div style={{ ...txt, left: 120, top: 58 }}>ULTRA//REEL</div>
-      <div style={{ ...txt, right: 120, top: 58 }}>{tc}</div>
+      <div style={{ ...txt, left: 120, top: 58 }}>UMAT // ULTRA 2.0</div>
+      <div style={{ ...txt, right: 120, top: 58 }}>04—06.12.2026</div>
       <div style={{ ...txt, left: 120, bottom: 58 }}>{label}</div>
       <div style={{ ...txt, right: 120, bottom: 58 }}>
-        <span style={{ color: C.green, opacity: f % 30 < 18 ? 1 : 0.2 }}>●</span> 120 BPM
+        <span style={{ color: C.green, opacity: f % 30 < 18 ? 1 : 0.2 }}>●</span> COMING SOON
       </div>
     </AbsoluteFill>
   );
