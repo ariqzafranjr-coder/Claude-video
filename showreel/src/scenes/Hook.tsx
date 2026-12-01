@@ -11,11 +11,11 @@ const WORDS: Word[] = [
   { at: 2, text: "YOU", bg: C.purple, fg: C.green, kind: "wide", size: 640 },
   { at: 3, text: "READY", bg: C.bg, fg: C.white, kind: "outline", size: 560 },
   { at: 3.5, text: "?", bg: C.bg, fg: C.green, kind: "slice", size: 900 },
-  { at: 4, text: "LEGACY", bg: C.deep, fg: C.green, kind: "stack", size: 400 },
-  { at: 4.5, text: "TALENT", bg: C.bg, fg: C.lav, kind: "slam", size: 520 },
-  { at: 5, text: "RESILIENCE", bg: C.deep, fg: C.white, kind: "trail", size: 360 },
-  { at: 5.5, text: "ASPIRATION", bg: C.bg, fg: C.green, kind: "slice", size: 360 },
-  { at: 6, text: "UMAT", bg: C.deep, fg: C.lav, kind: "outline", size: 640 },
+  { at: 4, text: "UMAT", bg: C.deep, fg: C.lav, kind: "outline", size: 640 },
+  { at: 4.5, text: "LEGACY", bg: C.bg, fg: C.green, kind: "stack", size: 400 },
+  { at: 5, text: "TALENT", bg: C.deep, fg: C.lav, kind: "slam", size: 520 },
+  { at: 5.5, text: "RESILIENCE", bg: C.bg, fg: C.white, kind: "trail", size: 360 },
+  { at: 6, text: "ASPIRATION", bg: C.deep, fg: C.green, kind: "slice", size: 360 },
   { at: 6.5, text: "2026", bg: C.bg, fg: C.green, kind: "stretch", size: 600 },
 ];
 export const HOOK_HITS = [...WORDS.map((w) => b(w.at)), b(7)];
