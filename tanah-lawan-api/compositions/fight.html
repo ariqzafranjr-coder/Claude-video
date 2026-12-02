@@ -1,0 +1,34 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    #fight-canvas {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1920px;
+    }
+  </style>
+  <div id="root" data-composition-id="fight" data-width="1080" data-height="1920" data-no-timeline>
+    <canvas id="fight-canvas" width="1080" height="1920"></canvas>
+  </div>
+  <!-- the whole fight is drawn in code: helpers, world, rig, then the choreography and shot list -->
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/world.js"></script>
+  <script src="assets/js/rig.js"></script>
+  <script src="assets/js/story.js"></script>
+  <script>
+    (function () {
+      const canvas = document.getElementById("fight-canvas");
+      const ctx = canvas.getContext("2d");
+      window.__hyperframes.registerFrameSource({
+        element: document.getElementById("fight"),
+        ready: window.TLA.ready, // the Blender texture tiles
+        render: (t) => window.TLA.render(ctx, t),
+      });
+    })();
+  </script>
+</template>
