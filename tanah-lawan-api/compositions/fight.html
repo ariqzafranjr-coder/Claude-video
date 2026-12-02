@@ -26,7 +26,7 @@
       const ctx = canvas.getContext("2d");
       window.__hyperframes.registerFrameSource({
         element: document.getElementById("fight"),
-        ready: Promise.resolve(),
+        ready: window.TLA.ready, // the Blender texture tiles
         render: (t) => window.TLA.render(ctx, t),
       });
     })();

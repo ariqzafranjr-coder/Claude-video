@@ -4,7 +4,7 @@
   const TLA = window.TLA;
   const { W, H, clamp, lerp, smooth, EASE, sample, snoise, vnoise, hash2, rng, makeCam, makeChar, evalPose, hipAt, drawChar,
     drawSky, drawMesas, drawGround, drawArenaLine, makeCrack, drawCracks, drawScorches, drawPillar, pillarHeight,
-    pebblePos, drawPebble, drawEmitter, emitterDepth, drawFgRocks, speedLines, burstLines, debrisBurst, dustBurst,
+    pebblePos, drawPebble, drawEmitter, emitterDepth, drawFgRocks, speedLines, burstLines, debrisBurst, dustBurst, sparkBurst, smokeBurst,
     shakeAt, flameTongues, track, DEG } = TLA;
 
   /* ================= characters ================= */
@@ -52,8 +52,13 @@
   tk(12.3, { hip: [-3.35, 0.74], lean: 14, aN: [-2.76, 1.35, 1], aF: [0.3, 0.38, 0] }, 'io2');
   tk(12.45, { hip: [-3.43, 0.71], lean: 9 }, 'out2');
   tk(14.8, { hip: [-3.38, 0.74], lean: 13 });
-  tk(15.2, { aN: [0.4, 0.1, 0], aF: [0.2, 0.05, 0] });
-  tk(16.2, { aN: [0.45, -0.25, 0], aF: [-0.2, -0.3, 0], hip: [-3.4, 0.7] }, 'io3');
+  tk(15.4, { aN: [0.4, 0.1, 0], aF: [0.2, 0.05, 0] });
+  // the answer: two stones rise beside him and he hurls them, one hand then the other
+  tk(15.66, { hip: [-3.4, 0.68], lean: 16, aN: [0.34, 0.42, 0], aF: [0.12, 0.16, 0], hsN: 2 }, 'io2');
+  tk(15.92, { hip: [-3.46, 0.73], lean: 6, aN: [-0.12, 0.28, 0], aF: [0.2, 0.22, 0] }, 'io2');
+  tk(16.06, { hip: [-3.3, 0.65], lean: 26, aN: [0.68, 0.24, 0], aF: [-0.05, 0.3, 0], hsF: 2 }, 'outExpo');
+  tk(16.2, { hip: [-3.27, 0.64], lean: 25, aN: [0.3, -0.02, 0], aF: [0.66, 0.32, 0] }, 'outExpo');
+  tk(16.7, { hip: [-3.4, 0.71], lean: 15, aN: [0.42, 0.06, 0], aF: [-0.22, -0.12, 0], hsN: 0, hsF: 0 }, 'io2');
   tk(17.0, { aN: [0.42, 0.02, 0], aF: [-0.3, -0.18, 0], hsN: 0, hsF: 0, hip: [-3.4, 0.74], lean: 12 });
   for (const pt of [17.5, 19.3, 21.1]) {
     tk(pt - 0.3, { hip: [-3.4, 0.66], lean: 20, aN: [0.2, -0.3, 0], hsN: 2 });
@@ -196,7 +201,17 @@
   ak(14.05, { hip: [1.62, 0.62], lean: 15 }, 'out2');
   ak(14.45, as(2.0, { lN: [1.72, 0, 1], lF: [2.3, 0, 1], hip: [2.0, 0.76] }), 'lin');
   ak(14.7, { hip: [2.0, 0.83] }, 'out2');
-  ak(16.8, { aN: [0.32, 0.14, 0] });
+  ak(14.8, { hip: [2.04, 0.79], lean: 14, aN: [0.04, 0.18, 0], aF: [0.16, 0.22, 0] }, 'io2');
+  ak(14.88, { hip: [1.95, 0.78], lean: 21, aN: [0.62, 0.2, 0], aF: [0.06, 0.2, 0] }, 'outExpo');
+  ak(15.03, { hip: [1.99, 0.79], lean: 15, aN: [0.28, 0.16, 0], aF: [0.0, 0.2, 0] }, 'io2');
+  ak(15.12, { hip: [1.93, 0.77], lean: 22, aN: [0.18, 0.12, 0], aF: [0.6, 0.24, 0] }, 'outExpo');
+  ak(15.35, { hip: [2.0, 0.82], lean: 9, aN: [0.3, 0.12, 0], aF: [0.18, 0.2, 0] }, 'io2');
+  ak(15.95, { hd: 4 });
+  ak(16.12, { hip: [2.0, 0.76], lean: 12, aN: [0.16, 0.5, 0], aF: [0.22, 0.3, 0], hd: 2 }, 'io2');
+  ak(16.28, { hip: [1.97, 0.74], lean: 18, aN: [0.6, 0.02, 0] }, 'outExpo');
+  ak(16.36, { hip: [2.04, 0.6], lean: 32, hd: -10, aN: [0.44, -0.12, 0], aF: [0.1, 0.36, 0] }, 'out2');
+  ak(16.5, { hip: [2.06, 0.56], lean: 34 });
+  ak(16.8, { hip: [2.0, 0.8], lean: 8, hd: 0, aN: [0.32, 0.14, 0], aF: [0.18, 0.2, 0] }, 'io2');
   // S4: three hops
   const hops = [[17.4, 2.0, 3.2], [19.2, 3.2, 4.4], [21.0, 4.4, 5.55]];
   for (let i = 0; i < hops.length; i++) {
@@ -301,7 +316,9 @@
   ak(56.6, { aN: [0.22, 0.0, 0] });
   ak(57.3, { aN: [0.1, 0.6, 0], hsN: 1, lean: 3, hd: 6 }, 'out3');
   ak(57.6, { aN: [0.11, 0.58, 0] }, 'io2');
-  ak(60, { aN: [0.11, 0.6, 0], hd: 4 });
+  ak(58.0, { hd: 4 });
+  ak(58.12, { hd: 16, lean: -2 }, 'outExpo');
+  ak(60, { aN: [0.11, 0.6, 0], hd: 14, lean: -1 });
 
   const api = makeChar({
     name: 'api', dir0: -1, dims: API_DIMS, keys: AK,
@@ -316,7 +333,7 @@
       // light bounce on the balls of the feet while waiting
       const b = (smooth(0.2, 0.8, t) * (1 - smooth(2.1, 2.3, t))) + (smooth(3.1, 3.6, t) * (1 - smooth(4.8, 4.95, t))) +
         (smooth(8.6, 9.0, t) * (1 - smooth(10.7, 10.9, t))) + (smooth(18.4, 18.6, t) * (1 - smooth(19.05, 19.12, t))) +
-        (smooth(14.9, 15.2, t) * (1 - smooth(17.05, 17.2, t)));
+        (smooth(15.4, 15.55, t) * (1 - smooth(15.95, 16.08, t))) + (smooth(16.85, 16.95, t) * (1 - smooth(17.05, 17.2, t)));
       if (b > 0) {
         const ph = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI * 2.2);
         P.hip[1] -= 0.04 * b * ph;
@@ -329,7 +346,6 @@
       return tg;
     },
     handMod(t, k, tg) {
-      if (k === 'aN' && t > 14.9 && t < 15.8) return [tg[0] + 0.03 * Math.sin(t * 40) * (1 - smooth(15.4, 15.8, t)), tg[1]];
       return tg;
     },
     flames: {
@@ -359,9 +375,112 @@
   Object.defineProperty(api, 'z', { get() { return apiZ(TLA.__t || 0); } });
   Object.defineProperty(tanah, 'z', { get() { return 0.25; } });
 
+  /* ---- the next challenger (wordless tease): lightning strikes outside the ring at 58.0 and 58.3 ---- */
+  const VU = 14.0, VZ = 9.0, STRIKE1 = 58.0, STRIKE2 = 58.3, EYES = 59.38;
+  const VK = [];
+  const vk = (t, o, e) => VK.push([t, o, e]);
+  vk(0, { hip: [VU + 0.08, 0.44], lean: 38, hd: -22, dir: -1, aN: [VU - 0.42, 0.02, 1], aF: [-0.36, 0.12, 0], lN: [VU - 0.28, 0, 1], lF: [VU + 0.48, 0.02, 1], faN: 0, faF: 30, hsN: 2 });
+  vk(58.75, { hd: -16 });
+  vk(58.98, { hd: 4, lean: 30 }, 'outExpo');
+  vk(59.42, { hip: [VU + 0.02, 0.86], lean: 6, hd: 2, aN: [0.24, -0.36, 0], aF: [0.08, -0.42, 0], lN: [VU - 0.28, 0, 1], lF: [VU + 0.3, 0, 1], faF: 0, hsN: 0 }, 'io3');
+  vk(59.62, { aN: [0.36, -0.12, 0], hsN: 2, lean: 9 }, 'outExpo');
+  vk(60.01, { aN: [0.37, -0.1, 0], hd: 3 });
+  const volt = makeChar({ name: 'volt', dir0: -1, dims: TANAH_DIMS, keys: VK, colors: { body: '#161a2a', far: '#161a2a' } });
+  Object.defineProperty(volt, 'z', { get() { return VZ; } });
+  const BOLT = { core: '#f4fbff', mid: '#7cc6ff', ink: '#132a55' };
+  // a jagged bolt between two screen points, re-forked at 15 fps so it flickers
+  function drawBolt(ctx, a, b, w, seed, t, forks) {
+    const k = Math.floor(t * 15);
+    const n = 13, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+    const pts = [a];
+    for (let i = 1; i < n; i++) {
+      const s = i / n, j = (hash2(i + k * 31, seed) - 0.5) * L * 0.09 * Math.sin(Math.PI * s + 0.3);
+      pts.push([a[0] + dx * s + nx * j, a[1] + dy * s + ny * j]);
+    }
+    pts.push(b);
+    const paths = [pts];
+    for (let f = 0; f < (forks || 0); f++) {
+      const i0 = 2 + Math.floor(hash2(f + k * 7, seed + 5) * (n - 5)), p0 = pts[i0];
+      const side = hash2(f, seed + 9) < 0.5 ? -1 : 1, fl = L * (0.12 + 0.1 * hash2(f + k, seed + 3));
+      const fp = [p0];
+      for (let i = 1; i <= 4; i++) fp.push([p0[0] + (dx / L * 0.6 + nx * side * 0.8) * fl * i / 4 + (hash2(i + f * 9 + k, seed + 11) - 0.5) * fl * 0.3, p0[1] + (dy / L * 0.6 + ny * side * 0.8) * fl * i / 4]);
+      paths.push(fp);
+    }
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const [col, ww] of [[BOLT.ink, w + 5], [BOLT.mid, w], [BOLT.core, w * 0.42]]) {
+      ctx.strokeStyle = col;
+      paths.forEach((ps, pi) => {
+        ctx.lineWidth = pi ? ww * 0.5 : ww;
+        ctx.beginPath(); ctx.moveTo(ps[0][0], ps[0][1]);
+        for (let i = 1; i < ps.length; i++) ctx.lineTo(ps[i][0], ps[i][1]);
+        ctx.stroke();
+      });
+    }
+    ctx.restore();
+  }
+  // short crackling arcs between points on the figure
+  function crackle(ctx, S, P, t, amt, mpx) {
+    if (amt <= 0) return;
+    const k = Math.floor(t * 15);
+    const joints = [P.aN.hand, P.aF.hand, P.aN.elbow, P.lN.ankle, P.lF.ankle, P.aF.elbow, P.lF.knee, P.hip];
+    const n = Math.round(2 + 4 * amt);
+    for (let i = 0; i < n; i++) {
+      const j = joints[Math.floor(hash2(i + k * 13, 401) * joints.length)];
+      const a = hash2(i + k * 17, 402) * Math.PI * 2, len = (0.18 + 0.22 * hash2(i + k, 403)) * amt;
+      const p0 = S(j), p1 = S([j[0] + Math.cos(a) * len, j[1] + Math.sin(a) * len]);
+      if (!p0 || !p1) continue;
+      drawBolt(ctx, p0, p1, Math.max(1.5, mpx * 0.012), 410 + i, t, 0);
+    }
+  }
+  function drawVolt(ctx, cam, t) {
+    if (t < STRIKE2) return;
+    const P = drawChar(ctx, cam, volt, t);
+    if (!P) return;
+    const rx = cam.right[0], rz = cam.right[2], hu = P.hip[0];
+    const S = (q) => { const p = cam.proj(hu + (q[0] - hu) * rx, q[1], VZ + (q[0] - hu) * rz); return p ? [p[0], p[1]] : null; };
+    const hp = cam.proj(P.hip[0], P.hip[1], VZ), mpx = hp ? cam.f / hp[2] : 100;
+    // two jagged tufts on the head: the silhouette reads as lightning
+    const hd = S(P.head);
+    if (hd) {
+      const r = TANAH_DIMS.headR * mpx;
+      ctx.save(); ctx.lineJoin = 'miter';
+      for (const [ox, h] of [[0.15, 1.0], [0.55, 0.8]]) {
+        ctx.beginPath();
+        ctx.moveTo(hd[0] + r * (ox - 0.35), hd[1] - r * 0.85);
+        ctx.lineTo(hd[0] + r * (ox + 0.2), hd[1] - r * (1.35 + 0.5 * h));
+        ctx.lineTo(hd[0] + r * (ox + 0.05), hd[1] - r * (1.05 + 0.35 * h));
+        ctx.lineTo(hd[0] + r * (ox + 0.45), hd[1] - r * (1.2 + 0.75 * h));
+        ctx.lineTo(hd[0] + r * (ox + 0.25), hd[1] - r * 0.75);
+        ctx.closePath();
+        ctx.fillStyle = '#161a2a'; ctx.fill();
+      }
+      ctx.restore();
+      // eyes: two flat blue slits, no glow
+      if (t >= EYES) {
+        const o = EASE.outExpo(clamp((t - EYES) / 0.12, 0, 1));
+        for (const ex of [-0.32, 0.22]) {
+          const cx = hd[0] + r * ex, cy = hd[1] - r * 0.05;
+          ctx.beginPath();
+          ctx.moveTo(cx - r * 0.2, cy - r * 0.1 * o); ctx.lineTo(cx + r * 0.2, cy - r * 0.2 * o);
+          ctx.lineTo(cx + r * 0.16, cy + r * 0.04 * o); ctx.lineTo(cx - r * 0.2, cy + r * 0.07 * o); ctx.closePath();
+          ctx.fillStyle = BOLT.mid; ctx.fill(); ctx.strokeStyle = '#0d1f45'; ctx.lineWidth = Math.max(1, r * 0.04); ctx.stroke();
+        }
+        if (t < EYES + 0.5) {
+          ctx.save(); ctx.globalAlpha = 1 - smooth(EYES + 0.3, EYES + 0.5, t);
+          burstLines(ctx, hd[0], hd[1], r * 1.6, r * (1.9 + 0.8 * EASE.out3(clamp((t - EYES) / 0.2, 0, 1))), 9, 12, Math.max(3, r * 0.08), BOLT.ink);
+          ctx.restore();
+        }
+      }
+    }
+    const amt = t < STRIKE2 + 0.6 ? 1 : 0.45 + 0.35 * smooth(59.55, 59.7, t) + 0.15 * Math.sin(t * 23);
+    crackle(ctx, S, P, t, amt, mpx);
+  }
+
   /* ================= world ================= */
   const P1 = { id: 'p1', u: 1.18, z: 0, w: 1.05, d: 1.05, H: 4.6, t0: 6.6, dur: 0.42, ease: 'outBack', sink: [9.5, 1.0], seed: 11 };
-  const WALL = { id: 'wall', u: -2.3, z: 0, w: 0.8, d: 3.2, H: 4.2, t0: 11.95, dur: 0.26, ease: 'outBackS', sink: [15.2, 1.0], seed: 12 };
+  const WALL = { id: 'wall', u: -2.3, z: 0, w: 0.8, d: 3.2, H: 4.2, t0: 11.95, dur: 0.26, ease: 'outBackS', sink: [15.4, 1.0], seed: 12,
+    // scorch marks the two fireballs leave on the face towards Api
+    marks: [{ t0: 15.08, y: 1.38, z: 0.12, r: 0.36, seed: 1 }, { t0: 15.32, y: 1.1, z: -0.28, r: 0.32, seed: 2 }] };
   const Q1 = { id: 'q1', u: 2.0, z: 0, w: 0.9, d: 0.95, H: 2.5, t0: 17.5, dur: 0.3, ease: 'outBack', sink: [49.2, 1.6], crumble: true, seed: 13 };
   const Q2 = { id: 'q2', u: 3.2, z: 0, w: 0.9, d: 0.95, H: 3.5, t0: 19.3, dur: 0.32, ease: 'outBack', sink: [49.5, 1.7], crumble: true, seed: 14 };
   const Q3 = { id: 'q3', u: 4.4, z: 0, w: 0.9, d: 0.95, H: 4.5, t0: 21.1, dur: 0.34, ease: 'outBack', sink: [49.8, 1.8], crumble: true, seed: 15 };
@@ -392,8 +511,9 @@
     makeCrack({ u: 5.38, z: 0, t0: 31.9, dur: 0.3, n: 5, len: 0.9, seed: 8, w: 0.035 }),
     makeCrack({ u: -6.7, z: 0, t0: 47.3, dur: 0.25, n: 5, len: 0.7, seed: 9, w: 0.03 }),
     makeCrack({ u: -3.0, z: 0, t0: 45.6, dur: 0.3, n: 6, len: 1.1, seed: 10, w: 0.035 }),
+    makeCrack({ u: VU, z: VZ, t0: STRIKE2, dur: 0.2, n: 7, len: 1.6, seed: 17, w: 0.04, color: '#132a55' }),
   ];
-  const SCORCH = [{ u: -2.95, z: 0, r: 1.05, ru: 1.3, t0: 45.6, t1: 50.0 }];
+  const SCORCH = [{ u: -2.95, z: 0, r: 1.05, ru: 1.3, t0: 45.6, t1: 50.0 }, { u: VU, z: VZ, r: 0.95, ru: 1.1, t0: STRIKE2, t1: 99 }];
 
   /* ---- pebbles ---- */
   const PEBBLES = [];
@@ -499,7 +619,64 @@
     },
   });
   EMIT.push(dustBurst({ t0: 12.95, dur: 0.55, u: 0.9, z: 0, rate: 50, life: 1.0, size: 0.2, spread: 0.6, up: 0.3, seed: 72, r0: 0.25, su: 1.5 }));
-  EMIT.push(dustBurst({ t0: 15.2, dur: 1.0, u: -2.3, z: 0, rate: 40, life: 1.6, size: 0.38, spread: 0.8, up: 0.2, seed: 73, r0: 1.2 }));
+  EMIT.push(dustBurst({ t0: 15.4, dur: 1.0, u: -2.3, z: 0, rate: 40, life: 1.6, size: 0.38, spread: 0.8, up: 0.2, seed: 73, r0: 1.2 }));
+  // S3 tail: Api's two fireball jabs splash on the wall
+  const FIREBALLS = [{ k: 'aN', t0: 14.88, t1: 15.08, to: [-1.86, 1.38, 0.12], seed: 75 }, { k: 'aF', t0: 15.12, t1: 15.32, to: [-1.86, 1.1, -0.28], seed: 76 }];
+  for (const fb of FIREBALLS) {
+    fb.from = () => { const h = poseAt(api, fb.t0)[fb.k].hand; return [h[0], h[1], 0]; };
+    fb.pos = (t) => { const a = fb.from(), s = clamp((t - fb.t0) / (fb.t1 - fb.t0), 0, 1); return [lerp(a[0], fb.to[0], s), lerp(a[1], fb.to[1], s) + 0.25 * Math.sin(Math.PI * s), lerp(a[2], fb.to[2], s)]; };
+    // the ball: a dense short-lived head and a thin trail
+    EMIT.push({
+      kind: 'fire', t0: fb.t0, t1: fb.t1, rate: 330, life: 0.07, seed: fb.seed,
+      center: () => fb.pos(TLA.__t),
+      spawn(i, te, r) { const p = fb.pos(te); return { p: [p[0] + (r() - 0.5) * 0.1, p[1] + (r() - 0.5) * 0.1, p[2] + (r() - 0.5) * 0.1], v: [0, 0.5, 0], a: [0, 0, 0], k: 0, s: 0.2 + r() * 0.07 }; },
+    });
+    EMIT.push({
+      kind: 'fire', t0: fb.t0, t1: fb.t1, rate: 140, life: 0.16, seed: fb.seed + 40,
+      center: () => fb.pos(TLA.__t),
+      spawn(i, te, r) { const p = fb.pos(te); return { p: [p[0], p[1] + (r() - 0.5) * 0.08, p[2] + (r() - 0.5) * 0.08], v: [0.4 + r(), 0.6 + r() * 1.2, (r() - 0.5) * 0.5], a: [0, 2.5, 0], k: 3, s: 0.07 + r() * 0.05 }; },
+    });
+    EMIT.push({
+      kind: 'fire', t0: fb.t1, t1: fb.t1 + 0.09, rate: 280, life: 0.6, seed: fb.seed + 10,
+      center: () => [fb.to[0] + 0.4, fb.to[1], fb.to[2]],
+      spawn(i, te, r) {
+        const a = r() * Math.PI * 2, sp = 2.5 + r() * 3.5;
+        return { p: fb.to.slice(), v: [0.8 + r() * 2.2, Math.sin(a) * sp * 0.8 + 1, Math.cos(a) * sp], a: [0, 2.2, 0], k: 3.2, s: 0.13 + r() * 0.1,
+          post(x, y, z) { return [Math.max(fb.to[0] + 0.05, x), y, z]; } };
+      },
+    });
+    EMIT.push(sparkBurst({ t0: fb.t1, p: fb.to, n: 16, speed: 7, dir: [1, 0.3, 0], spread: 1.3, seed: fb.seed + 20 }));
+  }
+  // Tanah's answer: two stones rise behind the sinking wall and fly at Api; the first is swatted, the second ducked
+  const HIT1 = 16.28;
+  const STONES = [
+    { s: 0.21, seed: 701, rise: [15.6, 0.3], a: [-2.78, 0.07, -0.32], b: [-2.74, 1.36, -0.26], go: 16.06, hit: HIT1, tgt: () => { const h = poseAt(api, HIT1).aN.hand; return [h[0] - 0.08, h[1] + 0.06, 0]; } },
+    { s: 0.19, seed: 702, rise: [15.68, 0.3], a: [-2.86, 0.07, 0.36], b: [-2.8, 1.7, 0.3], go: 16.2, over: 16.42, tgt: () => [2.02, 1.72, 0.08] },
+  ];
+  for (const st of STONES) {
+    PEBBLES.push({ s: st.s, seed: st.seed, flying: (t) => t > st.go + 0.01 && t < (st.hit || st.over + 0.3), orbit(t) {
+      if (t < st.rise[0]) return [st.a[0], st.a[1], st.a[2], 0];
+      if (t < st.go) {
+        const q = EASE.out2(clamp((t - st.rise[0]) / st.rise[1], 0, 1));
+        return [lerp(st.a[0], st.b[0], q), lerp(st.a[1], st.b[1], q) + 0.03 * Math.sin(t * 9 + st.seed), lerp(st.a[2], st.b[2], q), (t - st.rise[0]) * 2];
+      }
+      const T = st.tgt(), t1 = st.hit || st.over;
+      if (st.hit && t >= st.hit) return [0, -99, 0, 0];
+      const s = (t - st.go) / (t1 - st.go);
+      let y = lerp(st.b[1], T[1], s);
+      if (s > 1) y -= 4.9 * (t - t1) * (t - t1);
+      if (t > 17.2 || y < -1) return [0, -99, 0, 0];
+      return [lerp(st.b[0], T[0], s), y, lerp(st.b[2], T[2], s), (t - st.go) * 16];
+    } });
+  }
+  EMIT.push(debrisBurst({ t0: HIT1, u: STONES[0].tgt()[0], y: STONES[0].tgt()[1], z: 0, n: 12, speed: 3.2, up: 2.6, seed: 77, size: 0.06, r0: 0.05 }));
+  EMIT.push(sparkBurst({ t0: HIT1, p: STONES[0].tgt(), n: 18, speed: 8, dir: [0.2, 0.5, 0], spread: 2.2, seed: 78 }));
+  EMIT.push({
+    kind: 'fire', t0: HIT1, t1: HIT1 + 0.07, rate: 260, life: 0.45, seed: 79,
+    center: () => STONES[0].tgt(),
+    spawn(i, te, r) { const p = STONES[0].tgt(), a = r() * 6.28, sp = 1.2 + r() * 2; return { p, v: [Math.cos(a) * sp, Math.sin(a) * sp + 0.8, (r() - 0.5) * 2], a: [0, 2, 0], k: 3.5, s: 0.06 + r() * 0.05, life: 0.3 }; },
+  });
+  EMIT.push(dustBurst({ t0: 16.36, dur: 0.08, u: 2.1, z: 0, rate: 120, life: 0.8, size: 0.14, spread: 0.9, up: 0.25, seed: 74, r0: 0.2 }));
   // three pillars
   [[Q1, 81], [Q2, 82], [Q3, 83]].forEach(([q, sd]) => {
     EMIT.push(debrisBurst({ t0: q.t0, u: q.u, y: 0.2, z: 0, n: 13, speed: 2.8, up: 5, seed: sd, size: 0.11, r0: 0.4 }));
@@ -583,11 +760,16 @@
   EMIT.push(Object.assign(dustBurst({ t0: 50.0, dur: 5.5, u: 0.5, y: 0.25, z: 1.5, rate: 9, life: 6.0, size: 0.6, spread: 0.35, up: 0.08, seed: 174, r0: 3.0, su: 1.8, grav: -0.05, wind: 0.9 }), { alpha: 0.42 }));
   EMIT.push(dustBurst({ t0: 55.3, dur: 0.12, u: -7.28, z: 0.25, rate: 100, life: 1.4, size: 0.2, spread: 1.0, up: 0.2, seed: 181, r0: 0.35 }));
 
+  EMIT.push(dustBurst({ t0: STRIKE2, dur: 0.1, u: VU, z: VZ, rate: 130, life: 1.1, size: 0.2, spread: 2.8, up: 0.35, seed: 191, r0: 0.5 }));
+  EMIT.push(sparkBurst({ t0: STRIKE2, p: [VU, 0.2, VZ], n: 26, speed: 7, dir: [0, 1, 0], spread: 1.4, seed: 192, colors: ['#132a55', '#9fdcff'] }));
+  EMIT.push(sparkBurst({ t0: 59.62, p: [VU - 0.6, 1.05, VZ], n: 12, speed: 4, dir: [-0.3, 1, 0], spread: 1.2, seed: 193, life: 0.4, colors: ['#132a55', '#9fdcff'] }));
+  EMIT.push(debrisBurst({ t0: STRIKE2, u: VU, y: 0.1, z: VZ, n: 12, speed: 1.6, up: 3.2, seed: 194, size: 0.06, r0: 0.3, spreadZ: 0.4 }));
+
   const SHAKES = [
     { t: 5.4, amp: 9, k: 9 }, { t: 6.6, amp: 18, k: 6 }, { t: 11.95, amp: 10, k: 8 }, { t: 12.3, amp: 22, k: 7 },
     { t: 17.5, amp: 12, k: 7 }, { t: 19.3, amp: 13, k: 7 }, { t: 21.1, amp: 15, k: 7 }, { t: 30.7, amp: 5, k: 10 },
     { t: 31.82, amp: 4, k: 10 }, { t: 37.0, amp: 18, k: 3 }, { t: 38.32, amp: 12, k: 7 }, { t: 45.45, amp: 14, k: 4 },
-    { t: 47.3, amp: 14, k: 7 }, { t: 47.62, amp: 6, k: 8 }, { t: 49.3, amp: 7, k: 3 }, { t: 50.2, amp: 8, k: 3 }, { t: 55.3, amp: 3, k: 8 },
+    { t: 47.3, amp: 14, k: 7 }, { t: 47.62, amp: 6, k: 8 }, { t: 49.3, amp: 7, k: 3 }, { t: 50.2, amp: 8, k: 3 }, { t: 55.3, amp: 3, k: 8 }, { t: STRIKE1, amp: 4, k: 8 }, { t: STRIKE2, amp: 16, k: 5 },
   ];
 
   /* ================= shots ================= */
@@ -598,14 +780,17 @@
     return (t) => { const { a, b, s } = sample(keys, t); const o = {}; for (const key in a.v) o[key] = lerp(a.v[key], b.v[key], s); return o; };
   }
   const SHOTS = [
-    { id: 'S1', t0: 0, t1: 5, fg: [[100, 1870, 420, 300, 1], [1000, 1845, 380, 360, 2]],
-      cam: camTrack([[0, { x: 0.1, y: 5.0, z: -13.0, yaw: 0, pitch: -11, roll: 0, f: 1000, ox: 0, oy: 0 }], [5, { x: 0, z: -12.2, y: 4.85 }]]) },
+    // S1a: Tanah close, the pebbles lift around him; S1b: Api ignites, then the camera cranes back over the ring
+    { id: 'S1a', t0: 0, t1: 2.0, fg: null,
+      cam: camTrack([[0, { x: -1.95, y: 1.0, z: -3.3, yaw: -23, pitch: 1, roll: 0, f: 1600, ox: 0, oy: -60 }], [2.0, { x: -2.02, y: 0.98, z: -3.1, f: 1760 }, 'lin']]) },
+    { id: 'S1b', t0: 2.0, t1: 5, fg: [[100, 1870, 420, 300, 1], [1000, 1845, 380, 360, 2]], fgIn: 3.6,
+      cam: camTrack([[2.0, { x: 1.95, y: 1.0, z: -3.3, yaw: 24, pitch: 1, roll: 0, f: 1650, ox: 0, oy: -60 }], [3.3, { x: 1.9, z: -3.1, f: 1780 }, 'out2'], [5, { x: 0.05, y: 4.1, z: -10.2, yaw: 0, pitch: -13, f: 1250, oy: 0 }, 'io3']]) },
     { id: 'S2', t0: 5, t1: 11, fg: [[1025, 1880, 330, 280, 4]],
       cam: camTrack([[5, { x: -4.5, y: 0.34, z: -1.9, yaw: 55, pitch: 14, roll: 0, f: 820, ox: 0, oy: 30 }], [5.55, { yaw: 56 }], [6.2, { yaw: 70, pitch: 8, f: 1250, oy: 120 }, 'io2'], [6.45, { yaw: 70.5, f: 1280 }], [6.95, { yaw: 57, pitch: 16, f: 830, oy: 30 }, 'out3'], [7.4, { x: -4.55, y: 0.38, z: -2.0, pitch: 16 }], [11, { x: -4.7, y: 0.45, z: -2.25, pitch: 12 }]]) },
     { id: 'S3', t0: 11, t1: 17, fg: [[1025, 1865, 320, 280, 5]],
-      cam: camTrack([[11, { x: 0.4, y: 1.6, z: -9.2, yaw: 0, pitch: 2, roll: 0, f: 1050, ox: 0, oy: 60 }], [12.3, { x: -0.8, y: 1.9, z: -6.4, yaw: -8, pitch: 6 }, 'io2'], [13.2, { x: -0.6, z: -6.8 }], [14.6, { x: 0.3, y: 1.7, z: -8.4, yaw: -4, pitch: 3 }], [17, { x: 0.25, z: -8.7 }]]) },
+      cam: camTrack([[11, { x: 0.4, y: 1.6, z: -9.2, yaw: 0, pitch: 2, roll: 0, f: 1050, ox: 0, oy: 60 }], [12.3, { x: -0.8, y: 1.9, z: -6.4, yaw: -8, pitch: 6 }, 'io2'], [13.2, { x: -0.6, z: -6.8 }], [14.5, { x: 0.25, y: 1.25, z: -4.9, yaw: 1, pitch: 2 }], [15.3, { x: 0.15, z: -4.6 }], [16.0, { x: -0.7, y: 1.4, z: -6.6, yaw: -1, pitch: 2 }, 'io2'], [17, { x: -0.6, z: -6.9 }]]) },
     { id: 'S4', t0: 17, t1: 24, fg: [[1015, 1865, 380, 300, 6, 0.6]], track: true,
-      cam: camTrack([[17, { y: 1.25, z: -5.7, yaw: -14, pitch: 5, roll: 0, f: 900, ox: 0, oy: 60, off: 1.25 }], [21.3, { y: 1.2, z: -5.5, off: 1.15 }], [22.6, { y: 0.7, z: -4.2, yaw: -6, pitch: 0, off: 0.55 }], [24, { y: 0.66, z: -4.0, off: 0.52 }]]) },
+      cam: camTrack([[17, { y: 1.05, z: -4.1, yaw: -15, pitch: 7, roll: 0, f: 1000, ox: 0, oy: 170, off: 0.95 }], [21.3, { y: 1.0, z: -3.9, off: 0.9 }], [22.6, { y: 0.62, z: -3.1, yaw: -6, pitch: 1, oy: 120, off: 0.42 }], [24, { y: 0.6, z: -2.95, off: 0.4 }]]) },
     { id: 'S5', t0: 24, t1: 30, fg: [[1045, 1905, 280, 220, 8]],
       cam: camTrack([[24, { x: 4.85, y: 0.17, z: -1.05, yaw: 22, pitch: 2, roll: 0, f: 1000, ox: 0, oy: -120 }], [27.6, { x: 4.84, y: 0.18, z: -1.1 }], [30, { x: 5.0, y: 1.12, z: -2.55, yaw: 10, pitch: -5, f: 1000, oy: 0 }, 'io3']]) },
     { id: 'S6', t0: 30, t1: 37, fg: [[1015, 1875, 340, 280, 9]],
@@ -615,9 +800,12 @@
     { id: 'S7b', t0: 41.6, t1: 45, fg: null,
       cam: camTrack([[41.6, { x: -4.9, y: 0.5, z: -2.1, yaw: 47, pitch: 43, roll: 0, f: 1200, ox: 0, oy: 0 }], [45, { x: -5.4, y: 0.55, z: -2.6, yaw: 45, pitch: 36, f: 1120 }]]) },
     { id: 'S8', t0: 45, t1: 54, fg: [[1025, 1870, 320, 280, 10]],
-      cam: camTrack([[45, { x: -2.6, y: 2.5, z: -7.2, yaw: 0, pitch: -2, roll: 0, f: 1000, ox: 0, oy: -80 }], [46.35, { x: -3.0, y: 2.3, z: -7.0 }], [47.25, { x: -5.9, y: 1.1, z: -3.7, pitch: -5 }, 'io2'], [48.0, { x: -5.95 }], [49.3, { x: -4.3, y: 1.55, z: -6.1, pitch: -3, f: 900 }, 'io3'], [54, { x: -4.25, z: -6.4 }]]) },
-    { id: 'S9', t0: 54, t1: 60.01, fg: [[1035, 1865, 340, 300, 12]],
+      cam: camTrack([[45, { x: -2.6, y: 2.5, z: -7.2, yaw: 0, pitch: -2, roll: 0, f: 1000, ox: 0, oy: -80 }], [46.35, { x: -3.0, y: 2.3, z: -7.0 }], [47.25, { x: -5.9, y: 1.1, z: -3.7, pitch: -5 }, 'io2'], [48.0, { x: -5.95 }], [49.3, { x: -4.3, y: 1.45, z: -5.5, pitch: -3, f: 1000 }, 'io3'], [54, { x: -4.25, z: -5.75 }]]) },
+    { id: 'S9', t0: 54, t1: STRIKE2, fg: [[1035, 1865, 340, 300, 12]],
       cam: camTrack([[54, { x: -10.6, y: 2.1, z: -2.4, yaw: 62, pitch: -8, roll: 0, f: 1150, ox: 0, oy: 80 }], [60.01, { x: -10.57, z: -2.37 }]]) },
+    // S10: the next challenger, low angle, slow push in
+    { id: 'S10', t0: STRIKE2, t1: 60.01, fg: null,
+      cam: camTrack([[STRIKE2, { x: VU - 2.05, y: 0.42, z: VZ - 3.15, yaw: 33, pitch: 9, roll: 0, f: 1350, ox: 0, oy: 40 }], [60.01, { x: VU - 1.9, y: 0.45, z: VZ - 2.95, f: 1520 }, 'out2']]) },
   ];
   function shotAt(t) { for (const s of SHOTS) if (t >= s.t0 && t < s.t1) return s; return SHOTS[SHOTS.length - 1]; }
   TLA.SHOTS = SHOTS;
@@ -715,12 +903,13 @@
     }
     for (const pb of PEBBLES) {
       const pos = pebblePos(pb, t);
-      items.push({ d: cam.dist(pos[0], pos[1], pos[2]), draw: () => drawPebble(ctx, cam, pb, pos) });
+      items.push({ d: cam.dist(pos[0], pos[1], pos[2]), draw: () => drawPebble(ctx, cam, pb, pos, pb.flying && pb.flying(t) ? pebblePos(pb, t - 0.07) : null) });
     }
     for (const em of EMIT) {
       if (t < em.t0 || t > em.t1 + 3.2) continue;
       items.push({ d: emitterDepth(em, t, cam), draw: () => drawEmitter(ctx, cam, em, t) });
     }
+    if (t >= STRIKE2) { const vh = hipAt(volt, t); items.push({ d: cam.dist(vh[0], vh[1], VZ), draw: () => drawVolt(ctx, cam, t) }); }
     const gf = groundFire(ctx, cam, t);
     if (gf) items.push({ d: cam.dist(GROUND_FIRE.u, 0.3, GROUND_FIRE.z) - 0.3, draw: gf });
     items.sort((a, b) => b.d - a.d);
@@ -755,16 +944,33 @@
       const p = cam.proj(hu + (tip[0] - hu) * rx, tip[1], api.z + (tip[0] - hu) * rz);
       if (p) {
         const mpx = cam.f / p[2];
-        const k = EASE.outBack(clamp((t - 57.0) / 0.35, 0, 1));
+        // it gutters when the thunder cracks
+        const k = EASE.outBack(clamp((t - 57.0) / 0.35, 0, 1)) * (1 - 0.65 * smooth(STRIKE1, STRIKE1 + 0.05, t) * (1 - smooth(STRIKE1 + 0.1, STRIKE1 + 0.5, t)));
         const dance = 0.2 * Math.sin(t * 7.3) + 0.12 * snoise(t * 4, 8);
         flameTongues(ctx, p[0], p[1], mpx, k * (0.85 + 0.15 * Math.sin(t * 11)), t, 300, -Math.PI / 2 + dance, 3, 0.16);
       }
     }
-    drawFgRocks(ctx, shot.fg, -(cp.x - camFor(shot, shot.t0).x) * 30, t);
+    const fgDy = shot.fgIn ? (1 - EASE.io3(clamp((t - shot.fgIn) / (shot.t1 - shot.fgIn), 0, 1))) * 460 : 0;
+    drawFgRocks(ctx, shot.fg, -(cp.x - camFor(shot, shot.t0).x) * 30, t, fgDy);
+    // lightning: a far strike behind Api, then the strike that brings the challenger
+    if (t >= STRIKE1 && t < STRIKE1 + 0.2 && shot.id === 'S9') {
+      const g = cam.proj(VU, 0, VZ), top = cam.proj(VU + 3, 40, VZ + 4);
+      if (g && top) drawBolt(ctx, [top[0], Math.min(top[1], -20)], g, 9 * (1 - smooth(STRIKE1 + 0.1, STRIKE1 + 0.2, t)) + 2, 501, t, 2);
+      if (t < STRIKE1 + 0.07) { ctx.fillStyle = 'rgba(238,246,255,0.38)'; ctx.fillRect(0, 0, W, H); }
+    }
+    if (shot.id === 'S10' && t < STRIKE2 + 0.18) {
+      const g = cam.proj(VU, 0.3, VZ);
+      if (t < STRIKE2 + 0.07) {
+        // impact frame: the page goes pale blue, the figure stays ink
+        ctx.fillStyle = 'rgba(234,244,255,0.82)'; ctx.fillRect(0, 0, W, H);
+        drawVolt(ctx, cam, t);
+      }
+      if (g) drawBolt(ctx, [g[0] + 140, -30], g, 26 * (1 - smooth(STRIKE2 + 0.08, STRIKE2 + 0.18, t)) + 3, 502, t, 3);
+    }
     if (shot.id === 'S7a') speedLines(ctx, t, smooth(37.0, 37.2, t) * (1 - smooth(38.3, 38.7, t)), 7);
     ctx.restore();
     TLA.drawPaper(ctx);
   }
   TLA.render = render;
-  TLA.chars = { tanah, api };
+  TLA.chars = { tanah, api, volt };
 })();

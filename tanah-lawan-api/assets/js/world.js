@@ -16,6 +16,91 @@
   };
   TLA.C = C; TLA.INK = INK;
 
+  /* ---------- texture tiles (baked in Blender by tools/make_textures.py) ---------- */
+  // Seamless greyscale noise tiles, thresholded here into flat comic tones: dark tongues and hot licks
+  // for fire, lit/shadow crescents and a dot screen for dust and smoke. TLA.ready resolves once loaded.
+  const TEX = {};
+  // HyperFrames inlines composition scripts, so fall back to the project root when there is no script URL
+  const scriptSrc = (document.currentScript && document.currentScript.src) || '';
+  const texBase = /\/assets\/js\//.test(scriptSrc) ? new URL('../tex/', scriptSrc).href : new URL('assets/tex/', location.href).href;
+  function loadImg(name) {
+    return new Promise((res) => {
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = () => res(null); // the film still renders, untextured
+      im.src = new URL(name + '.png', texBase).href;
+    });
+  }
+  function grey(im) {
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    const v = new Float32Array(c.width * c.height);
+    for (let i = 0; i < v.length; i++) v[i] = d[i * 4] / 255;
+    return { v, w: c.width, h: c.height };
+  }
+  const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  function tile(src, fn) {
+    const c = document.createElement('canvas'); c.width = src.w; c.height = src.h;
+    const g = c.getContext('2d'); const img = g.createImageData(src.w, src.h);
+    for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) {
+      const o = fn(x, y);
+      if (!o) continue;
+      const i = (y * src.w + x) * 4;
+      img.data[i] = o[0]; img.data[i + 1] = o[1]; img.data[i + 2] = o[2]; img.data[i + 3] = o[3];
+    }
+    g.putImageData(img, 0, 0);
+    return c;
+  }
+  const edge = (x, a, b) => clamp((x - a) / (b - a), 0, 1);
+  function fireTile(src) {
+    const dark = hex('#cf4215'), hot = hex('#ffbe3c');
+    return tile(src, (x, y) => {
+      const v = src.v[y * src.w + x];
+      const d = 1 - edge(v, 0.625, 0.645), h = edge(v, 0.845, 0.865);
+      if (d > 0) return [dark[0], dark[1], dark[2], 255 * d];
+      if (h > 0) return [hot[0], hot[1], hot[2], 255 * h];
+      return null;
+    });
+  }
+  function puffTile(src, lite, shade, deep) {
+    lite = hex(lite); shade = hex(shade); deep = hex(deep);
+    const W2 = src.w, H2 = src.h, at = (x, y) => 1 - src.v[((y + H2) % H2) * W2 + ((x + W2) % W2)];
+    return tile(src, (x, y) => {
+      // light from the upper left: compare each billow with its neighbour towards the light
+      const sl = at(x, y) - at(x - 5, y - 6);
+      const sh = 1 - edge(sl, -0.034, -0.026), dp = 1 - edge(sl, -0.085, -0.077);
+      if (dp > 0) {
+        // dot screen in the deepest shadow
+        const gx = ((x % 8) + 8) % 8 - 3.5, gy = ((y % 8) + 8) % 8 - 3.5;
+        const on = gx * gx + gy * gy < 5.5 ? 1 : 0;
+        if (on) return [deep[0], deep[1], deep[2], 255 * dp];
+      }
+      if (sh > 0) return [shade[0], shade[1], shade[2], 255 * sh];
+      const li = edge(sl, 0.045, 0.053);
+      if (li > 0) return [lite[0], lite[1], lite[2], 255 * li];
+      return null;
+    });
+  }
+  TLA.ready = Promise.all([loadImg('fire'), loadImg('dust')]).then(([f, d]) => {
+    if (f) TEX.fire = fireTile(grey(f));
+    if (d) { const g = grey(d); TEX.dust = puffTile(g, '#fbf3e0', '#d6b98a', '#a07f52'); TEX.smoke = puffTile(g, '#c9bfae', '#8b7d6b', '#5d5043'); }
+  });
+  const patCache = new Map();
+  let texId = 0;
+  function texFill(g, name, x0, y0, x1, y1, scale, ox, oy) {
+    const tl = TEX[name];
+    if (!tl) return;
+    let pat = patCache.get(g.canvas.__id + name);
+    if (!pat) { g.canvas.__id = g.canvas.__id || 'c' + ++texId; pat = g.createPattern(tl, 'repeat'); patCache.set(g.canvas.__id + name, pat); }
+    pat.setTransform(new DOMMatrix([scale, 0, 0, scale, ox, oy]));
+    g.save();
+    g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = pat;
+    g.fillRect(x0, y0, x1 - x0, y1 - y0);
+    g.restore();
+  }
+
   /* ---------- paper grain (static, generated once) ---------- */
   let paper = null;
   function makePaper() {
@@ -359,7 +444,7 @@
         ctx.beginPath();
         ctx.moveTo(sp[0][0], sp[0][1]);
         for (let i = 1; i < sp.length; i++) ctx.lineTo(sp[i][0], sp[i][1]);
-        ctx.strokeStyle = '#4a2f18';
+        ctx.strokeStyle = c.color || '#4a2f18';
         ctx.lineWidth = clamp(((c.w || 0.05) * cam.f) / dep, 1, 9);
         ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         ctx.stroke();
@@ -481,6 +566,22 @@
         }
         ctx.lineWidth = Math.max(0.8, lw * 0.4);
         ctx.stroke();
+        if (pl.marks && fc.n[0] === 1) {
+          for (const mk of pl.marks) {
+            const g = EASE.out3(clamp((t - mk.t0) / 0.18, 0, 1));
+            if (g <= 0) continue;
+            const yc = mk.y - (pl.H - h);
+            for (const [col, sc] of [['rgba(90,52,24,0.72)', 1], ['rgba(40,22,10,0.6)', 0.55]]) {
+              ctx.beginPath();
+              for (let i = 0; i <= 14; i++) {
+                const a = (i / 14) * Math.PI * 2, rr = mk.r * sc * g * (0.7 + 0.45 * hash2(i % 14, mk.seed * 7 + sc * 10));
+                const q = cam.proj(x1 + 0.002, yc + Math.sin(a) * rr, pl.z + mk.z + Math.cos(a) * rr * 1.2);
+                if (q) { if (i === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]); }
+              }
+              ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+            }
+          }
+        }
       } else {
         // broken ground on the top
         const r = rng(pl.seed * 11);
@@ -543,11 +644,27 @@
     if (pb.ride) y += pb.ride(t);
     return [x, y, z, rot];
   }
-  function drawPebble(ctx, cam, pb, pos) {
+  function drawPebble(ctx, cam, pb, pos, prev) {
+    if (pos[1] < -50) return; // thrown and gone
     const p = cam.proj(pos[0], pos[1], pos[2]);
     if (!p) return;
     const rpx = (pb.s * cam.f) / p[2];
     if (rpx < 1) return;
+    if (prev && prev[1] > -50) {
+      // a thrown stone trails three ink speed lines
+      const q = cam.proj(prev[0], prev[1], prev[2]);
+      if (q) {
+        const dx = p[0] - q[0], dy = p[1] - q[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+        ctx.save(); ctx.strokeStyle = INK; ctx.lineCap = 'round';
+        for (let k = -1; k <= 1; k++) {
+          ctx.lineWidth = Math.max(1.5, rpx * (k ? 0.12 : 0.18));
+          const o = k * rpx * 0.55, back = k ? 0.75 : 1.1;
+          ctx.beginPath(); ctx.moveTo(p[0] - dx / L * rpx * 1.2 + nx * o, p[1] - dy / L * rpx * 1.2 + ny * o);
+          ctx.lineTo(p[0] - dx * back + nx * o, p[1] - dy * back + ny * o); ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
     // contact shadow when floating
     if (pos[1] > pb.s * 0.8) {
       const g = cam.proj(pos[0], 0.003, pos[2]);
@@ -588,6 +705,8 @@
       let env;
       if (em.kind === 'fire') env = Math.min(1, x / 0.12) * (1 - x * x) * (0.75 + 0.5 * x);
       else if (em.kind === 'dust') env = Math.min(1, x / 0.18) * (1 - Math.pow(x, 1.6));
+      else if (em.kind === 'smoke') env = Math.min(1, 0.35 + x * 1.6) * (1 - Math.pow(x, 2.2));
+      else if (em.kind === 'spark') env = 1 - x;
       else env = 1;
       const r0 = (sp.s * env * cam.f) / pr[2];
       if (r0 < 0.6) continue;
@@ -607,7 +726,15 @@
           ta = Math.atan2(ty, tx); tail = r0 * (0.7 + 0.9 * (1 - x)) * (0.8 + 0.4 * hash2(i, 3)) + clamp(sp2 * 0.35, 0, r0 * 1.6);
         }
       }
-      out.push({ x: pr[0], y: pr[1], d: pr[2], r: r0, rx, ry, rot, heat: 1 - x, seed: i, w: [px, py, pz], ta: ta === undefined ? -Math.PI / 2 : ta, tail: tail || r0 });
+      let x0, y0;
+      if (em.kind === 'spark') {
+        // the streak runs back along the path 0.035 s
+        const ab = Math.max(0, age - 0.035), fb = k > 0 ? (1 - Math.exp(-k * ab)) / k : ab;
+        const pb = cam.proj(sp.p[0] + sp.v[0] * fb + 0.5 * sp.a[0] * ab * ab, Math.max(0.03, sp.p[1] + sp.v[1] * fb + 0.5 * sp.a[1] * ab * ab), sp.p[2] + sp.v[2] * fb + 0.5 * sp.a[2] * ab * ab);
+        if (!pb) continue;
+        x0 = pb[0]; y0 = pb[1];
+      }
+      out.push({ x: pr[0], y: pr[1], d: pr[2], r: r0, rx, ry, rot, heat: 1 - x, seed: i, w: [px, py, pz], ta: ta === undefined ? -Math.PI / 2 : ta, tail: tail || r0, x0, y0 });
     }
     return out;
   }
@@ -625,12 +752,12 @@
     { color: '#f2e4c6', k: 0.5, ox: -0.25, oy: -0.28 },
   ];
   TLA.FIRE_PASSES = FIRE_PASSES; TLA.DUST_PASSES = DUST_PASSES;
-  function firePasses(ctx, items) {
-    const passes = [
-      { c: '#9c2a0c', k: 1, pad: 2.5 }, { c: '#f36a1d', k: 1, pad: 0 },
-      { c: '#ff9a2e', k: 0.68, pad: 0, h: 0.25 }, { c: '#ffd85e', k: 0.38, pad: 0, h: 0.52 },
-    ];
-    for (const ps of passes) {
+  const FIRE_P = [
+    { c: '#9c2a0c', k: 1, pad: 2.5 }, { c: '#f36a1d', k: 1, pad: 0 },
+    { c: '#ff9a2e', k: 0.68, pad: 0, h: 0.25 }, { c: '#ffd85e', k: 0.38, pad: 0, h: 0.52 },
+  ];
+  function firePasses(ctx, items, passes) {
+    for (const ps of passes || FIRE_P) {
       ctx.fillStyle = ps.c;
       ctx.beginPath();
       for (const it of items) {
@@ -650,25 +777,69 @@
     }
   }
   TLA.firePasses = firePasses;
-  // dust is drawn opaque on its own layer, then laid down translucent so puffs merge into haze
-  let dustLayer = null, dustCtx = null;
-  function drawDust(ctx, ps, alpha) {
-    if (!dustLayer) { dustLayer = document.createElement('canvas'); dustLayer.width = W; dustLayer.height = H; dustCtx = dustLayer.getContext('2d'); }
+  // fire, dust and smoke are drawn opaque on a layer, textured there, then laid onto the frame
+  let layer = null, lctx = null;
+  function layerBox(ps, pad) {
+    if (!layer) { layer = document.createElement('canvas'); layer.width = W; layer.height = H; lctx = layer.getContext('2d'); }
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    for (const q of ps) { const r = q.r + 4; x0 = Math.min(x0, q.x - r); y0 = Math.min(y0, q.y - r); x1 = Math.max(x1, q.x + r); y1 = Math.max(y1, q.y + r); }
+    for (const q of ps) { const r = q.r + (q.tail || 0) + pad; x0 = Math.min(x0, q.x - r); y0 = Math.min(y0, q.y - r); x1 = Math.max(x1, q.x + r); y1 = Math.max(y1, q.y + r); }
     x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1));
-    if (x1 <= x0 || y1 <= y0) return;
-    dustCtx.clearRect(x0, y0, x1 - x0, y1 - y0);
-    blobPasses(dustCtx, ps, DUST_PASSES);
-    ctx.save(); ctx.globalAlpha = alpha;
-    ctx.drawImage(dustLayer, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
+    if (x1 <= x0 || y1 <= y0) return null;
+    lctx.clearRect(x0, y0, x1 - x0, y1 - y0);
+    return [x0, y0, x1, y1];
+  }
+  function blit(ctx, b, alpha) {
+    ctx.save(); if (alpha < 1) ctx.globalAlpha = alpha;
+    ctx.drawImage(layer, b[0], b[1], b[2] - b[0], b[3] - b[1], b[0], b[1], b[2] - b[0], b[3] - b[1]);
+    ctx.restore();
+  }
+  // texture scale follows the size of the mass, so fist flames and the fire wave both read
+  const texScale = (ps, base) => { let r = 0; for (const q of ps) r += q.r; return clamp((r / ps.length) / base, 0.38, 1.3); };
+  function drawFire(ctx, ps, t, seed) {
+    const b = layerBox(ps, 6);
+    if (!b) return;
+    firePasses(lctx, ps, [FIRE_P[1]]);
+    const k = texScale(ps, 24);
+    // tongues climb through the body; the dark rim goes in behind, the hot core on top
+    texFill(lctx, 'fire', b[0], b[1], b[2], b[3], k, (seed * 97) % 512, -t * 330 * k);
+    lctx.save(); lctx.globalCompositeOperation = 'destination-over'; firePasses(lctx, ps, [FIRE_P[0]]); lctx.restore();
+    firePasses(lctx, ps, [FIRE_P[2], FIRE_P[3]]);
+    blit(ctx, b, 1);
+  }
+  TLA.drawFire = drawFire;
+  const PUFF = {
+    dust: { ink: '#8a6440', body: '#efdfbd', lite: '#fbf3e0' },
+    smoke: { ink: '#4f4338', body: '#a49684', lite: '#c2b7a5' },
+  };
+  function drawPuffs(ctx, ps, alpha, kind, t, seed) {
+    const b = layerBox(ps, 6);
+    if (!b) return;
+    const P = PUFF[kind];
+    blobPasses(lctx, ps, [{ color: P.body, k: 1 }]);
+    const k = texScale(ps, 42);
+    texFill(lctx, kind, b[0], b[1], b[2], b[3], k * 0.9, (seed * 53) % 512 - t * 18, (seed * 29) % 512 - t * (kind === 'smoke' ? 40 : 10));
+    lctx.save(); lctx.globalCompositeOperation = 'destination-over'; blobPasses(lctx, ps, [{ color: P.ink, k: 1, pad: 2.2 }]); lctx.restore();
+    blit(ctx, b, alpha);
+  }
+  function drawSparks(ctx, ps, em) {
+    const c = em.colors || ['#7a1c08', '#ffd85e'];
+    ctx.save(); ctx.lineCap = 'round';
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.strokeStyle = c[pass];
+      for (const q of ps) {
+        const w = clamp(q.r, 1, 9) * (pass ? 0.45 : 1) * (0.4 + 0.6 * q.heat);
+        if (w < 0.5) continue;
+        ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(q.x0, q.y0); ctx.lineTo(q.x, q.y); ctx.stroke();
+      }
+    }
     ctx.restore();
   }
   function drawEmitter(ctx, cam, em, t) {
     const ps = particles(em, t, cam);
     if (!ps.length) return;
-    if (em.kind === 'fire') firePasses(ctx, ps);
-    else if (em.kind === 'dust') drawDust(ctx, ps, em.alpha || 0.62);
+    if (em.kind === 'fire') drawFire(ctx, ps, t, em.seed);
+    else if (em.kind === 'spark') drawSparks(ctx, ps, em);
+    else if (em.kind === 'dust' || em.kind === 'smoke') drawPuffs(ctx, ps, em.alpha || 0.94, em.kind, t, em.seed);
     else if (em.kind === 'debris') {
       for (const q of ps) drawChip(ctx, chipShape(em.seed * 13 + q.seed), q.x, q.y, q.r, q.seed + (t - em.t0) * 6, '#d39a56', '#a96b37', INK, clamp(q.r * 0.17, 1, 4));
     }
@@ -726,6 +897,24 @@
     };
   }
   TLA.dustBurst = dustBurst;
+  // smoke: dust that rises and drifts with the wind
+  function smokeBurst(o) {
+    return Object.assign(dustBurst(Object.assign({ grav: 0.5, wind: 0.5 }, o)), { kind: 'smoke' });
+  }
+  // sparks: short inked streaks flung from an impact, falling under gravity
+  function sparkBurst(o) {
+    const d = o.dir || [0, 1, 0], dl = Math.hypot(d[0], d[1], d[2]) || 1;
+    return {
+      kind: 'spark', t0: o.t0, t1: o.t0 + 0.0001 + (o.n - 1) / 1000, rate: 1000, life: o.life || 0.5, seed: o.seed, colors: o.colors,
+      center: () => o.p,
+      spawn(i, te, r) {
+        const sp = (o.speed || 6) * (0.45 + r() * 0.75);
+        const v = [d[0] / dl + (r() - 0.5) * 2 * o.spread, d[1] / dl + (r() - 0.5) * 2 * o.spread, d[2] / dl + (r() - 0.5) * 2 * o.spread];
+        const vl = Math.hypot(v[0], v[1], v[2]) || 1;
+        return { p: o.p.slice(), v: [v[0] / vl * sp, v[1] / vl * sp, v[2] / vl * sp], a: [0, -7, 0], k: 1.4, s: o.size || 0.03, life: (o.life || 0.5) * (0.6 + r() * 0.6) };
+      },
+    };
+  }
 
   /* ---------- foreground rocks (screen space) ---------- */
   // a chunky sandstone boulder: jagged outline, lit top band, shadowed right flank, strata and cracks
@@ -790,9 +979,9 @@
       drawChip(ctx, chipShape(seed * 9 + k), cx, cy, w * (0.025 + r() * 0.03), r() * 6, C.rockLite, C.rockDark, INK, lw * 0.7);
     }
   }
-  function drawFgRocks(ctx, set, dx, t) {
+  function drawFgRocks(ctx, set, dx, t, dy) {
     if (!set) return;
-    for (const rk of set) drawFgRock(ctx, rk[0] + dx * (rk[5] || 1), rk[1], rk[2], rk[3], rk[4], t);
+    for (const rk of set) drawFgRock(ctx, rk[0] + dx * (rk[5] || 1), rk[1] + (dy || 0), rk[2], rk[3], rk[4], t);
   }
 
   /* ---------- comic lines ---------- */
@@ -826,6 +1015,6 @@
 
   Object.assign(TLA, {
     drawSky, drawMesas, drawGround, drawArenaLine, groundRing, makeCrack, drawCracks, drawScorches,
-    drawPillar, pebblePos, drawPebble, drawEmitter, emitterDepth, drawFgRocks, speedLines, burstLines,
+    drawPillar, pebblePos, drawPebble, drawEmitter, emitterDepth, drawFgRocks, speedLines, burstLines, smokeBurst, sparkBurst,
   });
 })();

@@ -368,6 +368,43 @@ def cloth(sec=0.9, seed=101):
     return norm(stereo(f, 0.5), -6)
 
 
+def thunder(sec, seed, near=1.0):
+    """a lightning crack (bright, ragged, a few aftershocks) and the long rumble behind it"""
+    n = n_(sec)
+    t = t_(n)
+    r = rng(seed)
+    w = r.standard_normal(n)
+    crack = filt(w, "hp", 1400) * env_ad(n, 0.0005, 0.03 + 0.03 * near)
+    k = int(40 * near) + 6
+    times = np.sort(r.gamma(1.3, 0.05, k))
+    after = grains(n, times, r.uniform(1800, 7000, k), r.uniform(0.3, 1.0, k) * np.exp(-times * 6), r.uniform(0.001, 0.004, k), r.uniform(-0.8, 0.8, k), seed + 1, 0.7)
+    body = filt(r.standard_normal(n), "bp", (120, 900)) * env_ad(n, 0.004, 0.18)
+    rum = filt(r.standard_normal(n), "lp", 160 if near > 0.5 else 110) * smooth_noise(n, 5, seed + 2, 0.35, 1.0)
+    rum *= np.interp(t, [0, 0.06, 0.5, sec * 0.7, sec], [0, 1, 0.75, 0.35, 0]) * 2.6
+    out = stereo(crack * 1.3 * near + body * 0.9 + rum, 0.9) + after * 0.6 * near
+    return norm(out, -1)
+
+
+def zap(sec, seed, hum=100.0, rate=55, sweep=None):
+    """electric crackle: buzzing hum gated at random plus sharp ticks"""
+    n = n_(sec)
+    t = t_(n)
+    r = rng(seed)
+    ph = 2 * np.pi * np.cumsum(hum * (1 + 0.04 * smooth_noise(n, 9, seed + 1, -1, 1))) / SR
+    buzz = np.sign(np.sin(ph)) * 0.5 + np.sin(ph * 3) * 0.3
+    gate = (smooth_noise(n, 22, seed + 2) > 0.55).astype(float)
+    gate = filt(gate, "lp", 120)
+    buzz = filt(buzz, "bp", (250, 3800)) * gate
+    if sweep:
+        f = np.interp(t, [0, sec], sweep)
+        hiss = filt(r.standard_normal(n), "bp", (1500, 8000)) * (0.5 + 0.5 * np.sin(2 * np.pi * np.cumsum(f) / SR))
+    else:
+        hiss = filt(r.standard_normal(n), "bp", (2500, 9000)) * gate * 0.5
+    ticks = crackles(n, rate, seed + 3, 2500, 9000, 1.0)
+    e = np.interp(t, [0, 0.03, sec - 0.15, sec], [0, 1, 0.9, 0])
+    return norm((stereo(buzz * 0.7 + hiss * 0.35, 0.7) + ticks * 0.8) * e[:, None], -2)
+
+
 # ---------------------------------------------------------------- the cue sheet
 # (name, film time of the picture event, seconds from file start to its hit, volume)
 def build():
@@ -414,6 +451,14 @@ def build():
     make("pillars-crumble", crumble)
     make("pebbles-fall", lambda: rock_burst(1.2, 92, 1.6, 0.05))
     make("scarf-slip", cloth)
+    make("fire-splat", lambda: roar(0.9, 69, 0.008, 0.75, 150, 0.35, 160, 2600))
+    make("stone-lift", lambda: grind(0.7, 24))
+    make("rock-whizz", lambda: whoosh(0.32, 55, 700, 5200, 0.7))
+    make("rock-smash", lambda: rock_burst(1.0, 93, 1.9, 0.04))
+    make("thunder-far", lambda: thunder(2.0, 201, 0.45))
+    make("thunder-near", lambda: thunder(1.75, 202, 1.0))
+    make("electric-crackle", lambda: zap(1.7, 211))
+    make("eye-zing", lambda: zap(0.45, 212, 140, 90, (40, 9)))
 
     F = 1.0 / FPS
     cues = []
@@ -449,7 +494,22 @@ def build():
     cue("whoosh-jump", 12.38, 0.25, 0.32)
     cue("sand-skid", 12.95, 0.0, 0.5)
     cue("light-step-3", 14.45, 0.0, 0.3)
-    cue("rock-grind", 15.2, 0.1, 0.5)
+    # Api's fireball jabs splash on the wall
+    for tl, th in [(14.88, 15.08), (15.12, 15.32)]:
+        cue("fire-flare", tl, 0.02, 0.5)
+        cue("whoosh-hop", th, 0.25, 0.3)
+        cue("fire-splat", th, 0.01, 0.85)
+    cue("rock-grind", 15.4, 0.1, 0.5)
+    # Tanah's two stones: one swatted in a burst of fire, one ducked
+    cue("stone-lift", 15.6, 0.05, 0.45)
+    cue("whoosh-heavy", 16.06, 0.3, 0.35)
+    cue("rock-whizz", 16.28, 0.22, 0.55)
+    cue("rock-smash", 16.28, 0.004, 0.75)
+    cue("fire-flare", 16.28, 0.02, 0.5)
+    cue("whoosh-heavy", 16.2, 0.3, 0.3)
+    cue("rock-whizz", 16.42, 0.22, 0.6)
+    cue("light-step-1", 16.36, 0.0, 0.3)
+    cue("light-step-2", 16.8, 0.0, 0.25)
     # S4
     for (tp, tl, b) in [(17.5, 17.9, "rock-burst-c"), (19.3, 19.7, "rock-burst-a"), (21.1, 21.55, "rock-burst-b")]:
         cue("whoosh-hop", tp - 0.1, 0.25, 0.28)
@@ -484,6 +544,11 @@ def build():
     cue("body-sit", 55.3, 0.003, 0.5)
     cue("scarf-slip", 55.35, 0.05, 0.6)
     cue("finger-flame", 57.0, 0.1, 0.55)
+    # the next challenger: a far strike, then the one that brings him
+    cue("thunder-far", 58.0, 0.0, 0.75)
+    cue("thunder-near", 58.3, 0.0, 1.0)
+    cue("electric-crackle", 58.32, 0.0, 0.5)
+    cue("eye-zing", 59.38, 0.0, 0.55)
 
     # lanes: wind on 1, fire bed on 2, effects packed from 3 so overlapping clips never share a lane
     lanes = []
