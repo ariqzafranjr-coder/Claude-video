@@ -185,7 +185,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const W=1920,H=1080, Q=new URLSearchParams(location.search);
-const DURATION=24.0;
+const SPEED=1.6,DESIGN=24.0,DURATION=DESIGN/SPEED;   // timeline dirancang 24 dtk, diputar 1.6x = 15 dtk
 const hash=(n)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};   // deterministik, bukan random
 
 /* ============ motion blur berarah (SVG) ============ */
@@ -315,7 +315,7 @@ function render(t){
     p.bands.forEach((b,i)=>{const r=hash(i*7.13+k*1.71+p.seed);b.style.transform=`translateX(${((r-.5)*2*amp*(r>.55?1:.2)).toFixed(1)}px)`;});}
   // grain hidup + timecode
   const g=Math.floor(t*12);grainEl.style.transform=`translate(${(g*37%64)-32}px,${(g*61%64)-32}px)`;
-  const f=Math.floor(t*30+1e-6),ss=Math.floor(f/30),ff=f%30;
+  const f=Math.floor(t/SPEED*30+1e-6),ss=Math.floor(f/30),ff=f%30;
   tcEl.textContent=`00:00:${String(ss).padStart(2,'0')}:${String(ff).padStart(2,'0')}`;
 }
 
@@ -550,7 +550,8 @@ async function build(){
   set('#laser',{opacity:1,scaleX:1},22.15);flash(22.15,.25);
   tl.to('#laser',{scaleX:.002,duration:.8,ease:'power3.in'},22.25);
   tl.to('#laser',{opacity:0,duration:.35},23.0);
-  tl.to({},{duration:.01},DURATION-.01);
+  tl.to({},{duration:.01},DESIGN-.01);
+  tl.timeScale(SPEED);
 
   window.OPENER.tl=tl;window.OPENER.ready=true;
 }
@@ -559,41 +560,46 @@ async function build(){
 const stage=$('#stage');
 const fit=()=>{const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`;};
 addEventListener('resize',fit);fit();
-const seek=t=>{tl.pause();tl.time(t,false);if(gsap.ticker.tick)gsap.ticker.tick();render(t);};
+const seek=t=>{tl.pause();tl.time(t*SPEED,false);if(gsap.ticker.tick)gsap.ticker.tick();render(t*SPEED);};   // t = detik keluaran
 window.OPENER={tl:null,DURATION,seek,ready:false};
 
 /* SUARA — efek suara ElevenLabs, terikat timeline (dibaca juga oleh render_mp4.py) */
-window.AUDIO_PLAN={vo:[],music:null,sfx:[
-  {at:0.0,src:'assets/audio/sfx-riser.mp3',vol:.8},
-  {at:1.45,src:'assets/audio/sfx-boom.mp3',vol:.85},
-  {at:3.48,src:'assets/audio/sfx-whoosh.mp3',vol:.6},
-  {at:5.66,src:'assets/audio/sfx-whoosh.mp3',vol:.5},
-  {at:6.5,src:'assets/audio/sfx-hit.mp3',vol:.55},{at:7.0,src:'assets/audio/sfx-hit.mp3',vol:.55},
-  {at:7.5,src:'assets/audio/sfx-hit.mp3',vol:.55},{at:8.0,src:'assets/audio/sfx-hit.mp3',vol:.6},
-  {at:8.85,src:'assets/audio/sfx-whoosh.mp3',vol:.6},
-  {at:9.5,src:'assets/audio/sfx-hit.mp3',vol:.8},
-  {at:10.0,src:'assets/audio/sfx-hit.mp3',vol:.3},{at:10.5,src:'assets/audio/sfx-hit.mp3',vol:.3},{at:11.0,src:'assets/audio/sfx-hit.mp3',vol:.35},
-  {at:11.3,src:'assets/audio/sfx-whoosh.mp3',vol:.45},
-  {at:12.2,src:'assets/audio/sfx-glitch.mp3',vol:1},{at:12.98,src:'assets/audio/sfx-glitch.mp3',vol:1},
-  {at:13.7,src:'assets/audio/sfx-whoosh.mp3',vol:.5},
-  {at:14.26,src:'assets/audio/sfx-hit.mp3',vol:.7},
-  {at:17.33,src:'assets/audio/sfx-whoosh.mp3',vol:.55},
-  {at:18.1,src:'assets/audio/sfx-boom.mp3',vol:.8},
-  {at:20.38,src:'assets/audio/sfx-click.mp3',vol:1},
-  {at:20.6,src:'assets/audio/sfx-bell.mp3',vol:.9},
-  {at:21.6,src:'assets/audio/sfx-whoosh.mp3',vol:.5},
-  {at:22.15,src:'assets/audio/sfx-hit.mp3',vol:.45}]};
+window.AUDIO_PLAN={vo:[],music:null,sfx:[   // waktu keluaran (detik video 15 dtk); volume diseimbangkan dari level tiap file
+  {at:0.0,src:'assets/audio/sfx-riser-short.mp3',vol:.55},
+  {at:0.1,src:'assets/audio/sfx-laser.mp3',vol:1},
+  {at:0.9,src:'assets/audio/sfx-boom.mp3',vol:.55},
+  {at:0.9,src:'assets/audio/sfx-slice.mp3',vol:.15},
+  {at:1.85,src:'assets/audio/sfx-drop.mp3',vol:.33},
+  {at:2.62,src:'assets/audio/sfx-spin.mp3',vol:.33},
+  {at:3.48,src:'assets/audio/sfx-whoosh.mp3',vol:.4},
+  {at:4.06,src:'assets/audio/sfx-hit.mp3',vol:.32},{at:4.375,src:'assets/audio/sfx-hit.mp3',vol:.32},
+  {at:4.69,src:'assets/audio/sfx-hit.mp3',vol:.32},{at:5.0,src:'assets/audio/sfx-hit.mp3',vol:.38},
+  {at:5.42,src:'assets/audio/sfx-whoosh.mp3',vol:.45},
+  {at:5.94,src:'assets/audio/sfx-hit.mp3',vol:.45},
+  {at:6.25,src:'assets/audio/sfx-shutter.mp3',vol:1},{at:6.56,src:'assets/audio/sfx-shutter.mp3',vol:1},{at:6.875,src:'assets/audio/sfx-shutter.mp3',vol:1},
+  {at:6.98,src:'assets/audio/sfx-whoosh.mp3',vol:.3},
+  {at:7.62,src:'assets/audio/sfx-glitch.mp3',vol:1},{at:8.11,src:'assets/audio/sfx-glitch.mp3',vol:.9},
+  {at:8.45,src:'assets/audio/sfx-whoosh.mp3',vol:.35},
+  {at:8.92,src:'assets/audio/sfx-shing.mp3',vol:1},{at:8.92,src:'assets/audio/sfx-hit.mp3',vol:.28},
+  {at:10.72,src:'assets/audio/sfx-whoosh.mp3',vol:.4},
+  {at:11.12,src:'assets/audio/sfx-slice.mp3',vol:.12},
+  {at:11.32,src:'assets/audio/sfx-boom.mp3',vol:.5},
+  {at:12.06,src:'assets/audio/sfx-pop.mp3',vol:.26},
+  {at:12.74,src:'assets/audio/sfx-click.mp3',vol:1},
+  {at:12.89,src:'assets/audio/sfx-bell.mp3',vol:.6},
+  {at:13.45,src:'assets/audio/sfx-powerdown.mp3',vol:.38},
+  {at:13.84,src:'assets/audio/sfx-laser.mp3',vol:.8}]};
 
 build().then(()=>{
   const clock=$('#clock'),scrub=$('#scrub'),btn=$('#btn-play');let scrubbing=false;
-  (function frame(){const t=tl.time();render(t);clock.textContent=t.toFixed(2)+'s';
-    if(!scrubbing)scrub.value=String(t/DURATION*1000);requestAnimationFrame(frame);})();
+  (function frame(){const t=tl.time();render(t);clock.textContent=(t/SPEED).toFixed(2)+'s';
+    if(!scrubbing)scrub.value=String(t/DESIGN*1000);requestAnimationFrame(frame);})();
   const toggle=()=>{if(tl.paused()||tl.progress()>=1){if(tl.progress()>=1)tl.progress(0);tl.play();btn.textContent='Pause';}
     else{tl.pause();btn.textContent='Play';}};
   btn.onclick=toggle;$('#btn-restart').onclick=()=>{tl.pause(0);tl.play();btn.textContent='Pause';};
   scrub.addEventListener('pointerdown',()=>{scrubbing=true;tl.pause();btn.textContent='Play';});
   addEventListener('pointerup',()=>scrubbing=false);
-  scrub.addEventListener('input',()=>{tl.pause();tl.time(scrub.value/1000*DURATION);});
+  scrub.addEventListener('input',()=>{tl.pause();tl.time(scrub.value/1000*DESIGN);});
   addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();toggle();}
     if(/^[rR]$/.test(e.key)){tl.pause(0);tl.play();}if(/^[hH]$/.test(e.key))$('#ui').classList.toggle('on');});
   if(Q.has('debug'))$('#ui').classList.add('on');
@@ -609,7 +615,7 @@ function audioModule(){
   const mk=s=>{const a=new Audio(s.src);a.preload='auto';a.volume=s.vol==null?1:s.vol;return {at:s.at||0,el:a};};
   const SFX=(P.sfx||[]).map(mk);
   addEventListener('pointerdown',()=>on=true,{once:true});addEventListener('keydown',()=>on=true,{once:true});
-  gsap.ticker.add(()=>{const t=T.time(),playing=!T.paused();if(!on){last=t;return;}
+  gsap.ticker.add(()=>{const t=T.time()/SPEED,playing=!T.paused();if(!on){last=t;return;}
     if(playing){if(t<last)last=-.001;
       if(t-last<.5)for(const s of SFX)if(s.at>last&&s.at<=t){s.el.currentTime=0;s.el.play().catch(noop);}}
     last=t;});
