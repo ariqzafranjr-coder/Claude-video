@@ -14,7 +14,7 @@ Detik di bawah ini detik video jadi; `AUDIO_PLAN` juga ditulis dalam detik video
 | 3.9–5.9 | Ariq | Ariq | huruf dihantam dari 4 arah per ketukan; segitiga play 3D lalu terbang menembus lensa | hit ×4, whoosh |
 | 5.9–7.6 | Zafran | ZAFRAN | cut ke putih; tumpukan outline melangkah per ketukan, baris tengah jadi merah | hit, shutter ×3, whoosh |
 | 7.6–8.6 | Glitch | ARIQ / AZ / YT / Welcome | 6 panel kolase dengan pita bergeser | glitch ×2, whoosh |
-| 8.6–10.8 | YT Channel | YT Channel | segitiga datar berputar dan ternyata benda 3D (momen istimewa) | shing, hit |
+| 8.6–10.8 | YT Channel | YT Channel | segitiga datar berputar dan ternyata benda 3D (momen istimewa) | shing, hit, slice + spin pelan (isi jeda) |
 | 10.8–13.5 | Lockup | Welcome to / Ariq Zafran / YT Channel | kamera mundur menyingkap lockup; tombol Subscribe diklik | whoosh, slice, boom, pop, click, bell |
 | 13.5–15.0 | Penutup | — | layar runtuh jadi garis laser, jadi titik, hitam (loop) | power down, laser |
 
