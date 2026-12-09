@@ -1,0 +1,363 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: "Nunito", sans-serif;
+      background: #0e2c4f;
+    }
+    #s1-world {
+      position: absolute;
+      inset: 0;
+    }
+    #s1-sea {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+    }
+    /* Teks dan panel: lajur selamat 120–888 px */
+    #s1-kicker {
+      position: absolute;
+      top: 318px;
+      left: 120px;
+      width: 768px;
+      text-align: center;
+    }
+    #s1-kicker span {
+      display: inline-block;
+      padding: 14px 34px 16px;
+      border-radius: 999px;
+      background: #f2b632;
+      color: #12305a;
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      filter: url(#s1-clay-sm);
+    }
+    #s1-title {
+      position: absolute;
+      top: 400px;
+      left: 120px;
+      width: 768px;
+      text-align: center;
+      color: #f6ead2;
+      font-size: 160px;
+      font-weight: 900;
+      white-space: nowrap;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      filter: url(#s1-clay-txt);
+    }
+    #s1-panel {
+      position: absolute;
+      top: 640px;
+      left: 140px;
+      width: 728px;
+      height: 196px;
+      border-radius: 56px;
+      background: #f3e4c6;
+      filter: url(#s1-clay);
+    }
+    #s1-line {
+      position: absolute;
+      top: 668px;
+      left: 170px;
+      width: 668px;
+      text-align: center;
+      color: #12305a;
+      font-size: 50px;
+      font-weight: 800;
+      line-height: 1.22;
+    }
+    #s1-line b {
+      color: #c4720f;
+      font-weight: 900;
+    }
+    #s1-line .w {
+      display: inline-block;
+    }
+    #s1-chip {
+      position: absolute;
+      top: 1146px;
+      left: 234px;
+      width: 540px;
+      text-align: center;
+    }
+    #s1-chip span {
+      display: inline-block;
+      padding: 12px 30px 14px;
+      border-radius: 999px;
+      background: #12305a;
+      color: #f6ead2;
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      filter: url(#s1-clay-sm);
+    }
+  </style>
+
+  <div id="root" data-composition-id="s1" data-width="1080" data-height="1920">
+    <div id="s1-world" data-layout-allow-overflow>
+      <svg id="s1-sea" viewBox="0 0 1080 1920" data-layout-ignore>
+        <defs>
+          <!-- Tanah liat: alpha dikaburkan jadi bentuk 'bantal', hingar jadi kesan cap jari, lampu dari kiri atas -->
+          <filter id="s1-clay" x="-15%" y="-15%" width="130%" height="140%" color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="11" result="soft" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="n" />
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.45 0" result="nA" />
+            <feComposite in="soft" in2="nA" operator="arithmetic" k2="1" k3="0.22" result="height" />
+            <feDiffuseLighting in="height" surfaceScale="7" diffuseConstant="1.05" lighting-color="#ffffff" result="diff">
+              <feDistantLight azimuth="235" elevation="48" />
+            </feDiffuseLighting>
+            <feSpecularLighting in="height" surfaceScale="7" specularConstant="0.32" specularExponent="16" lighting-color="#fff6e6" result="spec">
+              <feDistantLight azimuth="235" elevation="56" />
+            </feSpecularLighting>
+            <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="1.22" result="lit" />
+            <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn" />
+            <feComposite in="lit" in2="specIn" operator="arithmetic" k2="1" k3="0.55" result="litspec" />
+            <feComposite in="litspec" in2="SourceAlpha" operator="in" result="clay" />
+            <feGaussianBlur in="SourceAlpha" stdDeviation="10" result="sb" />
+            <feOffset in="sb" dx="6" dy="14" result="so" />
+            <feFlood flood-color="#04182c" flood-opacity="0.42" />
+            <feComposite in2="so" operator="in" result="shadow" />
+            <feMerge><feMergeNode in="shadow" /><feMergeNode in="clay" /></feMerge>
+          </filter>
+          <filter id="s1-clay-sm" x="-15%" y="-25%" width="130%" height="160%" color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="soft" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3" result="n" />
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.4 0" result="nA" />
+            <feComposite in="soft" in2="nA" operator="arithmetic" k2="1" k3="0.18" result="height" />
+            <feDiffuseLighting in="height" surfaceScale="5" diffuseConstant="1.05" lighting-color="#ffffff" result="diff">
+              <feDistantLight azimuth="235" elevation="50" />
+            </feDiffuseLighting>
+            <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="1.2" result="lit" />
+            <feComposite in="lit" in2="SourceAlpha" operator="in" result="clay" />
+            <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="sb" />
+            <feOffset in="sb" dx="3" dy="8" result="so" />
+            <feFlood flood-color="#04182c" flood-opacity="0.45" />
+            <feComposite in2="so" operator="in" result="shadow" />
+            <feMerge><feMergeNode in="shadow" /><feMergeNode in="clay" /></feMerge>
+          </filter>
+          <filter id="s1-clay-txt" x="-10%" y="-20%" width="120%" height="150%" color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="6" result="soft" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="11" result="n" />
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.4 0" result="nA" />
+            <feComposite in="soft" in2="nA" operator="arithmetic" k2="1" k3="0.2" result="height" />
+            <feDiffuseLighting in="height" surfaceScale="6" diffuseConstant="1.05" lighting-color="#ffffff" result="diff">
+              <feDistantLight azimuth="235" elevation="50" />
+            </feDiffuseLighting>
+            <feSpecularLighting in="height" surfaceScale="6" specularConstant="0.3" specularExponent="18" lighting-color="#ffffff" result="spec">
+              <feDistantLight azimuth="235" elevation="58" />
+            </feSpecularLighting>
+            <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="1.2" result="lit" />
+            <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn" />
+            <feComposite in="lit" in2="specIn" operator="arithmetic" k2="1" k3="0.5" result="litspec" />
+            <feComposite in="litspec" in2="SourceAlpha" operator="in" result="clay" />
+            <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="sb" />
+            <feOffset in="sb" dx="5" dy="12" result="so" />
+            <feFlood flood-color="#03142a" flood-opacity="0.55" />
+            <feComposite in2="so" operator="in" result="shadow" />
+            <feMerge><feMergeNode in="shadow" /><feMergeNode in="clay" /></feMerge>
+          </filter>
+          <filter id="s1-clay-fish" x="-15%" y="-20%" width="130%" height="150%" color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="soft" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="5" result="n" />
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.4 0" result="nA" />
+            <feComposite in="soft" in2="nA" operator="arithmetic" k2="1" k3="0.2" result="height" />
+            <feDiffuseLighting in="height" surfaceScale="6" diffuseConstant="1.05" lighting-color="#ffffff" result="diff">
+              <feDistantLight azimuth="235" elevation="48" />
+            </feDiffuseLighting>
+            <feSpecularLighting in="height" surfaceScale="6" specularConstant="0.35" specularExponent="16" lighting-color="#ffffff" result="spec">
+              <feDistantLight azimuth="235" elevation="56" />
+            </feSpecularLighting>
+            <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="1.22" result="lit" />
+            <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn" />
+            <feComposite in="lit" in2="specIn" operator="arithmetic" k2="1" k3="0.6" result="litspec" />
+            <feComposite in="litspec" in2="SourceAlpha" operator="in" result="clay" />
+            <feGaussianBlur in="SourceAlpha" stdDeviation="6" result="sb" />
+            <feOffset in="sb" dx="4" dy="12" result="so" />
+            <feFlood flood-color="#04182c" flood-opacity="0.4" />
+            <feComposite in2="so" operator="in" result="shadow" />
+            <feMerge><feMergeNode in="shadow" /><feMergeNode in="clay" /></feMerge>
+          </filter>
+          <!-- Tekstur tangan pada latar: hingar lembut berskala besar -->
+          <filter id="s1-grain" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="3" seed="2" />
+            <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.16 0" />
+          </filter>
+          <filter id="s1-soft" x="-30%" y="-10%" width="160%" height="120%">
+            <feGaussianBlur stdDeviation="22" />
+          </filter>
+          <filter id="s1-far" x="-20%" y="-30%" width="140%" height="160%">
+            <feGaussianBlur stdDeviation="3" />
+          </filter>
+          <linearGradient id="s1-water" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2f7f98" />
+            <stop offset="0.38" stop-color="#1b5679" />
+            <stop offset="0.78" stop-color="#12365e" />
+            <stop offset="1" stop-color="#0c2746" />
+          </linearGradient>
+          <radialGradient id="s1-glow" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#ffd76a" stop-opacity="0.75" />
+            <stop offset="0.55" stop-color="#f2b632" stop-opacity="0.22" />
+            <stop offset="1" stop-color="#f2b632" stop-opacity="0" />
+          </radialGradient>
+          <!-- Seekor ikan bilis, menghadap kanan, ~250 × 90 -->
+          <symbol id="s1-fish" viewBox="-50 -20 270 110" overflow="visible">
+            <path d="M14,40 L-40,6 C-28,28 -28,52 -40,74 Z" fill="#4f7899" />
+            <path d="M92,14 L118,-10 L134,16 Z" fill="#4f7899" />
+            <path d="M4,40 C44,6 156,2 206,34 C214,40 214,44 206,50 C156,80 44,76 4,40 Z" fill="#6a93b5" />
+            <path d="M12,44 C60,72 150,74 204,50 C160,60 70,62 12,44 Z" fill="#e4ebee" />
+            <path d="M30,42 C84,47 146,47 196,41" stroke="#cfdde6" stroke-width="6" stroke-linecap="round" fill="none" />
+            <circle cx="184" cy="36" r="7" fill="#0d1620" />
+            <circle cx="186" cy="34" r="2.2" fill="#ffffff" />
+          </symbol>
+        </defs>
+
+        <!-- Air -->
+        <rect width="1080" height="1920" fill="url(#s1-water)" />
+        <rect width="1080" height="1920" filter="url(#s1-grain)" opacity="0.7" />
+
+        <!-- Cahaya dari permukaan -->
+        <g id="s1-rays" opacity="0.55" filter="url(#s1-soft)">
+          <polygon points="160,-40 300,-40 520,1500 330,1500" fill="#bfeaf2" opacity="0.32" />
+          <polygon points="470,-40 560,-40 700,1400 560,1400" fill="#cdf1f6" opacity="0.26" />
+          <polygon points="740,-40 880,-40 1080,1300 900,1300" fill="#bfeaf2" opacity="0.22" />
+        </g>
+
+        <!-- Permukaan laut, beralun dari tanah liat -->
+        <g filter="url(#s1-clay)">
+          <path id="s1-surface"
+            d="M-60,-40 L1140,-40 L1140,150 C1060,196 980,140 900,170 C820,200 740,150 660,176 C580,202 500,148 420,172 C340,198 260,146 180,168 C100,190 30,150 -60,176 Z"
+            fill="#5fb3c4" />
+        </g>
+
+        <!-- Kawanan jauh (kabur, kecil) -->
+        <g transform="translate(0,232)" opacity="0.55" filter="url(#s1-far)">
+          <g id="s1-far-school">
+            <use href="#s1-fish" x="0" y="0" width="110" height="45" />
+            <use href="#s1-fish" x="90" y="40" width="96" height="40" />
+            <use href="#s1-fish" x="170" y="-10" width="104" height="42" />
+            <use href="#s1-fish" x="250" y="34" width="90" height="38" />
+          </g>
+        </g>
+
+        <!-- Gelembung -->
+        <g id="s1-bubbles" filter="url(#s1-clay-sm)">
+          <circle class="s1-bub" cx="190" cy="1500" r="14" fill="#cfeff5" />
+          <circle class="s1-bub" cx="236" cy="1580" r="9" fill="#cfeff5" />
+          <circle class="s1-bub" cx="860" cy="1460" r="12" fill="#cfeff5" />
+          <circle class="s1-bub" cx="900" cy="1560" r="8" fill="#cfeff5" />
+          <circle class="s1-bub" cx="640" cy="1620" r="10" fill="#cfeff5" />
+        </g>
+
+        <!-- Rumpai laut, bergoyang dari pangkal -->
+        <g filter="url(#s1-clay)">
+          <path id="s1-kelp1" d="M120,1930 C90,1820 160,1740 120,1640 C90,1570 140,1520 120,1460" stroke="#3f8a67" stroke-width="44" stroke-linecap="round" fill="none" />
+          <path id="s1-kelp2" d="M215,1930 C240,1850 190,1790 225,1720 C250,1670 215,1630 230,1590" stroke="#57a07a" stroke-width="34" stroke-linecap="round" fill="none" />
+          <path id="s1-kelp3" d="M955,1930 C985,1830 920,1760 960,1660 C985,1600 950,1560 965,1510" stroke="#3f8a67" stroke-width="42" stroke-linecap="round" fill="none" />
+        </g>
+
+        <!-- Dasar laut -->
+        <g filter="url(#s1-clay)">
+          <path d="M-60,1960 L-60,1790 C80,1740 200,1800 330,1770 C470,1738 560,1800 700,1776 C840,1752 940,1790 1140,1760 L1140,1960 Z" fill="#e2cda4" />
+          <ellipse cx="300" cy="1836" rx="70" ry="44" fill="#9aa7ad" />
+          <ellipse cx="380" cy="1858" rx="44" ry="30" fill="#b7c0c3" />
+          <ellipse cx="760" cy="1846" rx="86" ry="50" fill="#8e9ca4" />
+          <ellipse cx="850" cy="1870" rx="40" ry="26" fill="#c7a98a" />
+          <ellipse cx="560" cy="1880" rx="34" ry="22" fill="#e9b7a0" />
+        </g>
+
+        <!-- Cahaya omega-3 (di belakang titisan) -->
+        <circle id="s1-glowc" cx="504" cy="982" r="250" fill="url(#s1-glow)" />
+
+        <!-- Titisan emas omega-3 -->
+        <g transform="translate(504,982)">
+          <g id="s1-drop">
+            <g filter="url(#s1-clay)">
+              <path d="M0,-124 C34,-66 92,-24 92,34 C92,86 52,118 0,118 C-52,118 -92,86 -92,34 C-92,-24 -34,-66 0,-124 Z" fill="#f0ad2a" />
+            </g>
+            <ellipse cx="-34" cy="6" rx="18" ry="34" fill="#fff4cf" opacity="0.6" transform="rotate(18 -34 6)" />
+            <circle cx="-14" cy="-44" r="8" fill="#fff4cf" opacity="0.55" />
+          </g>
+        </g>
+
+        <!-- Kawanan utama ikan bilis -->
+        <g transform="translate(0,1268)">
+          <g id="s1-school" filter="url(#s1-clay-fish)">
+            <g class="s1-f" transform="translate(0,0)"><g class="s1-fi"><use href="#s1-fish" width="330" height="133" /></g></g>
+            <g class="s1-f" transform="translate(-221,84)"><g class="s1-fi"><use href="#s1-fish" width="304" height="124" /></g></g>
+            <g class="s1-f" transform="translate(-78,180)"><g class="s1-fi"><use href="#s1-fish" width="322" height="130" /></g></g>
+            <g class="s1-f" transform="translate(-390,-12)"><g class="s1-fi"><use href="#s1-fish" width="290" height="118" /></g></g>
+            <g class="s1-f" transform="translate(-338,192)"><g class="s1-fi"><use href="#s1-fish" width="312" height="127" /></g></g>
+            <g class="s1-f" transform="translate(-572,108)"><g class="s1-fi"><use href="#s1-fish" width="298" height="121" /></g></g>
+            <g class="s1-f" transform="translate(-676,-36)"><g class="s1-fi"><use href="#s1-fish" width="282" height="115" /></g></g>
+            <g class="s1-f" transform="translate(-780,204)"><g class="s1-fi"><use href="#s1-fish" width="304" height="124" /></g></g>
+          </g>
+        </g>
+      </svg>
+
+      <div id="s1-kicker"><span id="s1-kicker-pill">TAHUKAH ANDA?</span></div>
+      <h1 id="s1-title">Omega-3</h1>
+      <div id="s1-panel"></div>
+      <p id="s1-line">
+        <span class="w">Tubuh</span> <span class="w">hanya</span> <span class="w">menghasilkan</span>
+        <span class="w">sedikit</span> <span class="w"><b>EPA</b></span> <span class="w"><b>&amp;</b></span>
+        <span class="w"><b>DHA</b></span> <span class="w">sendiri.</span>
+      </p>
+      <div id="s1-chip"><span id="s1-chip-pill">PERLU DARI MAKANAN</span></div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const D = 6;
+
+    // Kamera: tolak masuk perlahan, suasana tenang
+    tl.fromTo("#s1-world", { scale: 1.0, transformOrigin: "50% 45%" }, { scale: 1.025, duration: D, ease: "none" }, 0);
+
+    // Cahaya bergoyang perlahan
+    tl.fromTo("#s1-rays", { x: -14 }, { x: 14, duration: D, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s1-surface", { x: 0 }, { x: -40, duration: D, ease: "none" }, 0);
+
+    // Frame 0 sudah ada tajuk (thumbnail): tekan masuk lembut seperti tanah liat
+    tl.fromTo("#s1-title", { scaleX: 1.04, scaleY: 0.93, transformOrigin: "50% 100%" }, { scaleX: 1, scaleY: 1, duration: 0.7, ease: "elastic.out(1, 0.55)" }, 0);
+    tl.fromTo("#s1-kicker-pill", { y: -10, scale: 0.96 }, { y: 0, scale: 1, duration: 0.6, ease: "back.out(2)" }, 0);
+
+    // Panel ditekan rata, kemudian perkataan masuk satu-satu
+    tl.fromTo("#s1-panel", { scaleX: 0.2, scaleY: 0.5, opacity: 0, transformOrigin: "50% 50%" }, { scaleX: 1, scaleY: 1, opacity: 1, duration: 0.55, ease: "back.out(1.6)" }, 0.45);
+    tl.fromTo("#s1-line .w", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, ease: "power3.out", stagger: 0.14 }, 0.7);
+
+    // Titisan emas: ditekan dari bawah, melantun, kemudian terapung
+    tl.fromTo("#s1-drop", { scaleX: 0, scaleY: 0, svgOrigin: "0 110" }, { scaleX: 1.22, scaleY: 0.72, duration: 0.32, ease: "power2.out", svgOrigin: "0 110" }, 2.3);
+    tl.to("#s1-drop", { scaleX: 0.92, scaleY: 1.12, duration: 0.22, ease: "power2.inOut", svgOrigin: "0 110" }, 2.62);
+    tl.to("#s1-drop", { scaleX: 1, scaleY: 1, duration: 0.5, ease: "elastic.out(1, 0.5)", svgOrigin: "0 110" }, 2.84);
+    tl.fromTo("#s1-drop", { y: 0 }, { y: -12, duration: 1.1, ease: "sine.inOut", yoyo: true, repeat: 2 }, 3.0);
+    tl.fromTo("#s1-glowc", { opacity: 0, scale: 0.6, svgOrigin: "504 982" }, { opacity: 1, scale: 1, duration: 1.2, ease: "power2.out", svgOrigin: "504 982" }, 2.4);
+
+    // Cip sumber
+    tl.fromTo("#s1-chip-pill", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2.2)" }, 3.5);
+
+    // Kawanan utama: berenang merentasi bahagian bawah
+    tl.fromTo("#s1-school", { x: 300 }, { x: 1250, duration: D, ease: "none" }, 0);
+    gsap.utils.toArray("#s1-school .s1-fi").forEach((f, i) => {
+      tl.fromTo(f, { rotation: -4, y: -6, svgOrigin: "160 50" }, { rotation: 4, y: 6, duration: 0.5 + (i % 3) * 0.08, ease: "sine.inOut", yoyo: true, repeat: 11, svgOrigin: "160 50" }, (i % 4) * 0.07);
+    });
+    tl.fromTo("#s1-far-school", { x: 1100 }, { x: -380, duration: D, ease: "none" }, 0);
+
+    // Gelembung naik
+    gsap.utils.toArray(".s1-bub").forEach((b, i) => {
+      tl.fromTo(b, { y: 0, opacity: 0.9 }, { y: -900 - i * 80, opacity: 0, duration: 4.2 + (i % 3) * 0.6, ease: "power1.in" }, 0.2 + i * 0.35);
+    });
+
+    // Rumpai bergoyang dari pangkal
+    tl.fromTo("#s1-kelp1", { rotation: -2.5, svgOrigin: "120 1930" }, { rotation: 2.5, duration: 1.5, ease: "sine.inOut", yoyo: true, repeat: 3, svgOrigin: "120 1930" }, 0);
+    tl.fromTo("#s1-kelp2", { rotation: 2, svgOrigin: "215 1930" }, { rotation: -3, duration: 1.3, ease: "sine.inOut", yoyo: true, repeat: 4, svgOrigin: "215 1930" }, 0);
+    tl.fromTo("#s1-kelp3", { rotation: 2.5, svgOrigin: "955 1930" }, { rotation: -2.5, duration: 1.6, ease: "sine.inOut", yoyo: true, repeat: 3, svgOrigin: "955 1930" }, 0);
+
+    window.__timelines["s1"] = tl;
+  </script>
+</template>
