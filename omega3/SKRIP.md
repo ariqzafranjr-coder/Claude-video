@@ -2,6 +2,8 @@
 
 Untuk umum, suasana tenang. Suara latar lelaki, tenang dan berwibawa (dibuat selepas skrip dan gambar diluluskan).
 
+**Suara:** ElevenLabs "Imran - Malay Calm Narrator" (voice ID `3jxi1CZwNEucz07D3nOw`, bahasa Melayu Malaysia, lelaki, tenang), model `eleven_multilingual_v2`. Anggaran skrip penuh: ~566 kredit untuk satu take.
+
 ## 1. Semakan fakta
 
 Tuntutan dalam gambar produk disemak satu per satu. ✅ = disokong sumber, ⚠️ = perlu berhati-hati, ❌ = bukti tidak menyokong, jadi tidak dipakai dalam video.
