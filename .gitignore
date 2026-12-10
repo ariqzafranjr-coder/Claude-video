@@ -4,3 +4,5 @@
 *.wav
 __pycache__/
 work/
+.potret/
+.sandaran/
