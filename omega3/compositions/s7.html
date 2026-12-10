@@ -1,0 +1,142 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: "Nunito", sans-serif;
+      background: #164a72;
+    }
+    #s7-world,
+    #s7-sea {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+    }
+    #s7-brand {
+      top: 316px;
+      font-size: 140px;
+      white-space: nowrap;
+    }
+    #s7-tag {
+      top: 482px;
+      font-size: 50px;
+      font-weight: 800;
+      color: #cfeff5;
+    }
+    #s7-tag .w {
+      display: inline-block;
+    }
+    #s7-panel {
+      position: absolute;
+      top: 1040px;
+      left: 130px;
+      width: 640px;
+      height: 200px;
+      border-radius: 40px;
+      background: #f3e4c6;
+    }
+    #s7-legal {
+      position: absolute;
+      top: 1058px;
+      left: 150px;
+      width: 600px;
+      text-align: center;
+      color: #12305a;
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    #s7-legal b {
+      display: block;
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s7" data-width="1080" data-height="1920">
+    <div id="s7-world" data-layout-allow-overflow>
+      <svg id="s7-sea" viewBox="0 0 1080 1920" data-layout-ignore>
+        <defs>
+          <linearGradient id="s7-water" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2f7f98" />
+            <stop offset="0.45" stop-color="#1b5679" />
+            <stop offset="1" stop-color="#0c2746" />
+          </linearGradient>
+          <radialGradient id="s7-glow" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#ffd76a" stop-opacity="0.8" />
+            <stop offset="0.55" stop-color="#f2b632" stop-opacity="0.2" />
+            <stop offset="1" stop-color="#f2b632" stop-opacity="0" />
+          </radialGradient>
+          <filter id="s7-soft" x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="22" /></filter>
+        </defs>
+        <rect width="1080" height="1920" fill="url(#s7-water)" />
+        <rect width="1080" height="1920" filter="url(#g-grain)" opacity="0.7" />
+        <g id="s7-rays" opacity="0.5" filter="url(#s7-soft)">
+          <polygon points="220,-40 360,-40 560,1400 380,1400" fill="#bfeaf2" opacity="0.3" />
+          <polygon points="620,-40 720,-40 860,1300 720,1300" fill="#cdf1f6" opacity="0.24" />
+        </g>
+        <g filter="url(#g-clay)">
+          <path d="M-60,1960 L-60,1790 C80,1740 200,1800 330,1770 C470,1738 560,1800 700,1776 C840,1752 940,1790 1140,1760 L1140,1960 Z" fill="#e2cda4" />
+          <ellipse cx="300" cy="1836" rx="70" ry="44" fill="#9aa7ad" />
+          <ellipse cx="760" cy="1846" rx="86" ry="50" fill="#8e9ca4" />
+          <path id="s7-kelp" d="M140,1930 C110,1820 180,1740 140,1640 C110,1570 160,1520 140,1460" stroke="#3f8a67" stroke-width="44" stroke-linecap="round" fill="none" />
+          <path id="s7-kelp2" d="M950,1930 C980,1830 915,1760 955,1660 C980,1600 945,1560 960,1510" stroke="#57a07a" stroke-width="40" stroke-linecap="round" fill="none" />
+        </g>
+
+        <!-- Titisan emas di tengah bulatan ikan -->
+        <circle id="s7-glowc" cx="450" cy="792" r="240" fill="url(#s7-glow)" />
+        <g transform="translate(450,792)">
+          <g id="s7-drop" filter="url(#g-clay)">
+            <path d="M0,-96 C26,-50 70,-18 70,26 C70,66 40,90 0,90 C-40,90 -70,66 -70,26 C-70,-18 -26,-50 0,-96 Z" fill="#f0ad2a" />
+          </g>
+        </g>
+
+        <!-- Bulatan ikan bilis (berenang ikut jam) -->
+        <g transform="translate(450,792)">
+          <g id="s7-ring" filter="url(#g-clay-fish)">
+            <g transform="rotate(0) translate(196,0) rotate(90) translate(-80,-30)"><use href="#g-fish" width="160" height="60" /></g>
+            <g transform="rotate(45) translate(196,0) rotate(90) translate(-80,-30)"><use href="#g-fish" width="160" height="60" /></g>
+            <g transform="rotate(90) translate(196,0) rotate(90) translate(-80,-30)"><use href="#g-fish" width="160" height="60" /></g>
+            <g transform="rotate(135) translate(196,0) rotate(90) translate(-80,-30)"><use href="#g-fish" width="160" height="60" /></g>
+            <g transform="rotate(180) translate(196,0) rotate(90) translate(-80,-30)"><use href="#g-fish" width="160" height="60" /></g>
+            <g transform="rotate(225) translate(196,0) rotate(90) translate(-80,-30)"><use href="#g-fish" width="160" height="60" /></g>
+            <g transform="rotate(270) translate(196,0) rotate(90) translate(-80,-30)"><use href="#g-fish" width="160" height="60" /></g>
+            <g transform="rotate(315) translate(196,0) rotate(90) translate(-80,-30)"><use href="#g-fish" width="160" height="60" /></g>
+          </g>
+        </g>
+      </svg>
+
+      <h1 id="s7-brand" class="col ttl">StemLabs</h1>
+      <p id="s7-tag" class="col"><span class="w">Dari</span> <span class="w">laut,</span> <span class="w">untuk</span> <span class="w">anda</span></p>
+      <div id="s7-panel" class="clay"></div>
+      <p id="s7-legal">
+        <b>KKLIU xxxx/20xx</b>
+        Bukan pengganti diet seimbang. Rujuk doktor jika hamil atau mengambil ubat pencair darah.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const D = 6;
+    tl.fromTo("#s7-world", { scale: 1.05, transformOrigin: "50% 18%" }, { scale: 1.0, duration: D, ease: "sine.out" }, 0);
+    tl.fromTo("#s7-rays", { x: -14 }, { x: 14, duration: D, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s7-ring", { rotation: -30, svgOrigin: "0 0" }, { rotation: 100, svgOrigin: "0 0", duration: D, ease: "none" }, 0);
+    tl.fromTo("#s7-ring", { opacity: 0 }, { opacity: 1, duration: 0.8 }, 0);
+    tl.fromTo("#s7-drop", { scale: 0, transformOrigin: "50% 100%" }, { scale: 1, duration: 0.7, ease: "elastic.out(1, 0.5)" }, 0.5);
+    tl.fromTo("#s7-drop", { y: 0 }, { y: -10, duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: 3 }, 1.2);
+    tl.fromTo("#s7-glowc", { opacity: 0 }, { opacity: 1, duration: 1.2, ease: "power2.out" }, 0.6);
+
+    tl.fromTo("#s7-brand", { scaleX: 1.06, scaleY: 0.86, opacity: 0, transformOrigin: "50% 100%" }, { scaleX: 1, scaleY: 1, opacity: 1, duration: 0.7, ease: "elastic.out(1, 0.55)" }, 1.4);
+    tl.fromTo("#s7-tag .w", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, ease: "power3.out", stagger: 0.12 }, 1.9);
+    tl.fromTo("#s7-panel", { scaleX: 0.2, scaleY: 0.5, opacity: 0, transformOrigin: "50% 50%" }, { scaleX: 1, scaleY: 1, opacity: 1, duration: 0.5, ease: "back.out(1.6)" }, 2.3);
+    tl.fromTo("#s7-legal", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 2.5);
+    tl.fromTo("#s7-kelp", { rotation: -2.5, svgOrigin: "140 1930" }, { rotation: 2.5, duration: 1.5, ease: "sine.inOut", yoyo: true, repeat: 3, svgOrigin: "140 1930" }, 0);
+    tl.fromTo("#s7-kelp2", { rotation: 2.5, svgOrigin: "950 1930" }, { rotation: -2.5, duration: 1.5, ease: "sine.inOut", yoyo: true, repeat: 3, svgOrigin: "950 1930" }, 0);
+    window.__timelines["s7"] = tl;
+  </script>
+</template>

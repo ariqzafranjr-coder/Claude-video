@@ -332,9 +332,9 @@
     tl.fromTo("#s1-line .w", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, ease: "power3.out", stagger: 0.14 }, 0.7);
 
     // Titisan emas: ditekan dari bawah, melantun, kemudian terapung
-    tl.fromTo("#s1-drop", { scaleX: 0, scaleY: 0, svgOrigin: "0 110" }, { scaleX: 1.22, scaleY: 0.72, duration: 0.32, ease: "power2.out", svgOrigin: "0 110" }, 2.3);
-    tl.to("#s1-drop", { scaleX: 0.92, scaleY: 1.12, duration: 0.22, ease: "power2.inOut", svgOrigin: "0 110" }, 2.62);
-    tl.to("#s1-drop", { scaleX: 1, scaleY: 1, duration: 0.5, ease: "elastic.out(1, 0.5)", svgOrigin: "0 110" }, 2.84);
+    tl.fromTo("#s1-drop", { scaleX: 0, scaleY: 0, transformOrigin: "50% 100%" }, { scaleX: 1.22, scaleY: 0.72, duration: 0.32, ease: "power2.out", transformOrigin: "50% 100%" }, 2.3);
+    tl.to("#s1-drop", { scaleX: 0.92, scaleY: 1.12, duration: 0.22, ease: "power2.inOut", transformOrigin: "50% 100%" }, 2.62);
+    tl.to("#s1-drop", { scaleX: 1, scaleY: 1, duration: 0.5, ease: "elastic.out(1, 0.5)", transformOrigin: "50% 100%" }, 2.84);
     tl.fromTo("#s1-drop", { y: 0 }, { y: -12, duration: 1.1, ease: "sine.inOut", yoyo: true, repeat: 2 }, 3.0);
     tl.fromTo("#s1-glowc", { opacity: 0, scale: 0.6, svgOrigin: "504 982" }, { opacity: 1, scale: 1, duration: 1.2, ease: "power2.out", svgOrigin: "504 982" }, 2.4);
 
@@ -344,7 +344,7 @@
     // Kawanan utama: berenang merentasi bahagian bawah
     tl.fromTo("#s1-school", { x: 300 }, { x: 1250, duration: D, ease: "none" }, 0);
     gsap.utils.toArray("#s1-school .s1-fi").forEach((f, i) => {
-      tl.fromTo(f, { rotation: -4, y: -6, svgOrigin: "160 50" }, { rotation: 4, y: 6, duration: 0.5 + (i % 3) * 0.08, ease: "sine.inOut", yoyo: true, repeat: 11, svgOrigin: "160 50" }, (i % 4) * 0.07);
+      tl.fromTo(f, { rotation: -4, y: -6, transformOrigin: "60% 50%" }, { rotation: 4, y: 6, duration: 0.5 + (i % 3) * 0.08, ease: "sine.inOut", yoyo: true, repeat: 11, transformOrigin: "60% 50%" }, (i % 4) * 0.07);
     });
     tl.fromTo("#s1-far-school", { x: 1100 }, { x: -380, duration: D, ease: "none" }, 0);
 

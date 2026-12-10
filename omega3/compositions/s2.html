@@ -1,0 +1,128 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: "Nunito", sans-serif;
+      background: #164a72;
+    }
+    #s2-world,
+    #s2-map {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+    }
+    #s2-title {
+      top: 316px;
+      font-size: 124px;
+    }
+    #s2-title .w {
+      display: inline-block;
+    }
+    #s2-chip {
+      top: 624px;
+      left: 120px;
+      width: 440px;
+      text-align: left;
+    }
+    #s2-chip .pill {
+      background: #cfeff5;
+      color: #12305a;
+      font-size: 34px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s2" data-width="1080" data-height="1920">
+    <div id="s2-world" data-layout-allow-overflow>
+      <svg id="s2-map" viewBox="0 0 1080 1920" data-layout-ignore>
+        <defs>
+          <linearGradient id="s2-sea" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#2a7a98" />
+            <stop offset="0.6" stop-color="#18527a" />
+            <stop offset="1" stop-color="#0f3459" />
+          </linearGradient>
+        </defs>
+        <!-- Laut dilihat dari atas -->
+        <rect width="1080" height="1920" fill="url(#s2-sea)" />
+        <rect width="1080" height="1920" filter="url(#g-grain)" opacity="0.7" />
+        <!-- Riak tanah liat -->
+        <g filter="url(#g-clay-sm)" opacity="0.55">
+          <path d="M80,1000 C140,980 200,1020 260,1000" stroke="#6fbccb" stroke-width="12" stroke-linecap="round" fill="none" />
+          <path d="M180,1500 C240,1480 300,1520 360,1500" stroke="#6fbccb" stroke-width="12" stroke-linecap="round" fill="none" />
+          <path d="M60,1760 C120,1740 180,1780 240,1760" stroke="#6fbccb" stroke-width="12" stroke-linecap="round" fill="none" />
+          <path d="M380,860 C440,840 500,880 560,860" stroke="#6fbccb" stroke-width="12" stroke-linecap="round" fill="none" />
+        </g>
+
+        <!-- Pantai barat Amerika Selatan (Peru di tengah) -->
+        <g filter="url(#g-clay)">
+          <path d="M1140,700 L930,720 C820,750 700,800 668,890 C640,960 680,1010 700,1080 C730,1200 780,1310 830,1420 C880,1530 910,1650 920,1780 C926,1850 930,1900 940,1980 L1140,1980 Z" fill="#d9c18c" />
+        </g>
+        <!-- Banjaran Andes: gumpalan coklat sepanjang pantai -->
+        <g filter="url(#g-clay-sm)">
+          <ellipse cx="800" cy="900" rx="46" ry="30" fill="#a7835a" />
+          <ellipse cx="830" cy="1010" rx="40" ry="28" fill="#b89068" />
+          <ellipse cx="910" cy="1260" rx="42" ry="28" fill="#b89068" />
+          <ellipse cx="955" cy="1390" rx="46" ry="30" fill="#a7835a" />
+          <ellipse cx="990" cy="1520" rx="40" ry="26" fill="#b89068" />
+          <ellipse cx="1010" cy="1660" rx="44" ry="28" fill="#a7835a" />
+          <ellipse cx="960" cy="800" rx="60" ry="40" fill="#7fae6a" />
+          <ellipse cx="1030" cy="1000" rx="56" ry="38" fill="#7fae6a" />
+        </g>
+        <text x="820" y="1150" font-family="Nunito" font-weight="900" font-size="44" fill="#12305a" letter-spacing="4" filter="url(#g-clay-sm)">PERU</text>
+
+        <!-- Arus Humboldt yang sejuk, mengalir ke utara sepanjang pantai -->
+        <path id="s2-current" d="M560,1900 C600,1700 620,1520 560,1360 C500,1200 520,1040 540,900 C556,780 520,690 470,600"
+          stroke="#cfeff5" stroke-width="16" stroke-linecap="round" stroke-dasharray="2 46" fill="none" opacity="0.85" />
+        <path id="s2-current2" d="M440,1900 C480,1700 500,1520 440,1360 C380,1200 400,1040 420,900 C436,780 400,690 350,600"
+          stroke="#cfeff5" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 40" fill="none" opacity="0.45" />
+
+        <!-- Kawanan ikan bilis menaiki arus -->
+        <g transform="translate(420,1560)">
+          <g id="s2-school" filter="url(#g-clay-fish)">
+            <g transform="rotate(-80)"><use href="#g-fish" width="340" height="128" /></g>
+            <g transform="translate(140,120) rotate(-84)"><use href="#g-fish" width="300" height="116" /></g>
+            <g transform="translate(-120,160) rotate(-78)"><use href="#g-fish" width="320" height="120" /></g>
+            <g transform="translate(40,340) rotate(-82)"><use href="#g-fish" width="300" height="112" /></g>
+            <g transform="translate(-180,420) rotate(-80)"><use href="#g-fish" width="280" height="108" /></g>
+          </g>
+        </g>
+
+        <!-- Pin emas di pantai Peru -->
+        <g transform="translate(686,1060)">
+          <g id="s2-pin">
+            <ellipse cx="0" cy="6" rx="26" ry="10" fill="#0b2a47" opacity="0.35" />
+            <g filter="url(#g-clay)">
+              <path d="M0,0 C-14,-30 -44,-58 -44,-92 C-44,-118 -24,-138 0,-138 C24,-138 44,-118 44,-92 C44,-58 14,-30 0,0 Z" fill="#f0ad2a" />
+              <circle cx="0" cy="-94" r="17" fill="#fff1c9" />
+            </g>
+          </g>
+        </g>
+      </svg>
+
+      <h1 id="s2-title" class="col ttl">
+        <span class="w">Ikan</span> <span class="w">bilis</span> <span class="w">Peru</span>
+      </h1>
+      <div id="s2-chip" class="col"><span id="s2-chip-pill" class="pill">LAUT SEJUK PASIFIK</span></div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const D = 6;
+    // Kamera: tolak masuk perlahan ke arah pin
+    tl.fromTo("#s2-world", { scale: 1.0, transformOrigin: "50% 18%" }, { scale: 1.07, duration: D, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s2-title .w", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "back.out(1.6)", stagger: 0.16 }, 0.35);
+    // Arus mengalir (jarak, bukan kelajuan terkumpul)
+    tl.fromTo("#s2-current", { strokeDashoffset: 0 }, { strokeDashoffset: -480, duration: D, ease: "none" }, 0);
+    tl.fromTo("#s2-current2", { strokeDashoffset: 0 }, { strokeDashoffset: -420, duration: D, ease: "none" }, 0);
+    tl.fromTo("#s2-school", { y: 200, x: 30 }, { y: -900, x: 60, duration: D, ease: "none" }, 0);
+    // Pin ditekan masuk: jatuh, penyek, melantun
+    tl.fromTo("#s2-pin", { y: -260, scaleX: 1, scaleY: 1, opacity: 0, transformOrigin: "50% 100%" }, { y: 0, opacity: 1, duration: 0.45, ease: "power2.in", transformOrigin: "50% 100%" }, 1.6);
+    tl.to("#s2-pin", { scaleX: 1.25, scaleY: 0.75, duration: 0.12, ease: "power2.out", transformOrigin: "50% 100%" }, 2.05);
+    tl.to("#s2-pin", { scaleX: 1, scaleY: 1, duration: 0.6, ease: "elastic.out(1, 0.45)", transformOrigin: "50% 100%" }, 2.17);
+    tl.fromTo("#s2-chip-pill", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2.2)" }, 3.4);
+    window.__timelines["s2"] = tl;
+  </script>
+</template>

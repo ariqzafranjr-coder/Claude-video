@@ -1,0 +1,147 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: "Nunito", sans-serif;
+      background: #cbe8e4;
+    }
+    #s5-world,
+    #s5-stage {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+    }
+    #s5-title {
+      top: 332px;
+      font-size: 168px;
+      color: #f2b632;
+    }
+    #s5-line {
+      top: 500px;
+      left: 170px;
+      width: 668px;
+      font-size: 42px;
+      font-weight: 800;
+      color: #12305a;
+      line-height: 1.2;
+    }
+    #s5-line .w {
+      display: inline-block;
+    }
+    .s5-tag {
+      position: absolute;
+    }
+    .s5-tag .pill {
+      background: #12305a;
+      color: #f6ead2;
+      font-size: 32px;
+    }
+    #s5-tag1 {
+      top: 660px;
+      left: 130px;
+    }
+    #s5-tag2 {
+      top: 1110px;
+      left: 470px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s5" data-width="1080" data-height="1920">
+    <div id="s5-world" data-layout-allow-overflow>
+      <svg id="s5-stage" viewBox="0 0 1080 1920" data-layout-ignore>
+        <defs>
+          <linearGradient id="s5-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#dff2ef" />
+            <stop offset="1" stop-color="#8ccac8" />
+          </linearGradient>
+        </defs>
+        <rect width="1080" height="1920" fill="url(#s5-bg)" />
+        <rect width="1080" height="1920" filter="url(#g-grain)" opacity="0.45" />
+        <!-- Bulatan tanah liat lembut di latar, bergerak perlahan -->
+        <g id="s5-blobs" filter="url(#g-clay)" opacity="0.5">
+          <circle cx="900" cy="760" r="120" fill="#b4ddd8" />
+          <circle cx="160" cy="1500" r="150" fill="#b4ddd8" />
+          <circle cx="980" cy="1620" r="90" fill="#a6d4cf" />
+        </g>
+
+        <!-- Kepala (profil menghadap kanan) -->
+        <g transform="translate(0,40)">
+          <g filter="url(#g-clay)">
+            <path d="M300,1330 C262,1210 250,1100 270,1000 C300,840 420,760 560,770 C700,780 790,880 800,1000 C805,1050 830,1080 850,1120 C860,1140 840,1150 820,1155 C826,1180 820,1200 806,1210 C812,1230 800,1250 780,1255 C780,1290 760,1310 720,1310 L650,1310 C640,1350 636,1380 640,1420 L330,1420 C322,1386 312,1356 300,1330 Z" fill="#e7b18c" />
+            <path d="M262,1040 C250,930 320,800 470,770 C600,744 730,790 790,900 C700,850 560,830 440,870 C340,904 290,960 262,1040 Z" fill="#3b2a24" />
+            <ellipse cx="380" cy="1060" rx="34" ry="48" fill="#d99b76" />
+          </g>
+          <!-- Otak -->
+          <g id="s5-brain" filter="url(#g-clay)">
+            <path d="M370,960 C350,900 400,850 460,858 C490,826 560,826 590,860 C650,850 700,890 690,950 C716,990 690,1040 640,1040 C610,1070 540,1070 510,1046 C470,1066 400,1052 390,1010 C360,1000 356,975 370,960 Z" fill="#f2a6b5" />
+          </g>
+          <g stroke="#d97a8e" stroke-width="9" stroke-linecap="round" fill="none" opacity="0.9">
+            <path d="M440,900 C470,920 450,950 480,970" />
+            <path d="M540,880 C520,920 560,940 540,980" />
+            <path d="M610,900 C640,930 610,960 640,990" />
+            <path d="M470,1010 C510,1000 540,1020 580,1004" />
+          </g>
+          <!-- Mata -->
+          <g filter="url(#g-clay-sm)">
+            <ellipse cx="736" cy="1040" rx="34" ry="24" fill="#ffffff" />
+            <circle id="s5-iris" cx="748" cy="1040" r="16" fill="#2f8a9a" />
+            <circle cx="751" cy="1040" r="7" fill="#0d1620" />
+          </g>
+          <circle id="s5-eyeglow" cx="740" cy="1040" r="60" fill="#f2b632" opacity="0" />
+          <circle id="s5-brainglow" cx="530" cy="950" r="190" fill="#f2b632" opacity="0" />
+        </g>
+
+        <!-- Titik DHA mengalir dari bawah ke otak dan mata -->
+        <g id="s5-dots" filter="url(#g-clay-sm)">
+          <circle class="s5-b" cx="520" cy="1700" r="16" fill="#f2b632" />
+          <circle class="s5-b" cx="520" cy="1700" r="13" fill="#f6c450" />
+          <circle class="s5-b" cx="520" cy="1700" r="15" fill="#f2b632" />
+          <circle class="s5-b" cx="520" cy="1700" r="12" fill="#f6c450" />
+          <circle class="s5-e" cx="520" cy="1700" r="14" fill="#f2b632" />
+          <circle class="s5-e" cx="520" cy="1700" r="12" fill="#f6c450" />
+          <circle class="s5-e" cx="520" cy="1700" r="13" fill="#f2b632" />
+        </g>
+      </svg>
+
+      <h1 id="s5-title" class="col ttl">DHA</h1>
+      <p id="s5-line" class="col">
+        <span class="w">tinggi</span> <span class="w">dalam</span> <span class="w">otak</span>
+        <span class="w">&amp;</span> <span class="w">retina</span> <span class="w">mata</span>
+      </p>
+      <div id="s5-tag1" class="s5-tag"><span id="s5-t1" class="pill">OTAK</span></div>
+      <div id="s5-tag2" class="s5-tag"><span id="s5-t2" class="pill">RETINA MATA</span></div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const D = 6;
+    tl.fromTo("#s5-world", { scale: 1.0, transformOrigin: "50% 18%" }, { scale: 1.06, duration: D, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s5-blobs", { y: 0 }, { y: -50, duration: D, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s5-title", { scaleX: 1.08, scaleY: 0.85, opacity: 0, transformOrigin: "50% 100%" }, { scaleX: 1, scaleY: 1, opacity: 1, duration: 0.7, ease: "elastic.out(1, 0.55)" }, 0.3);
+    tl.fromTo("#s5-line .w", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, ease: "power3.out", stagger: 0.12 }, 0.8);
+
+    // Titik naik dan masuk ke otak (530,990) atau mata (740,1080)
+    gsap.utils.toArray(".s5-b").forEach((d, i) => {
+      const t0 = 1.2 + i * 0.35;
+      tl.fromTo(d, { x: 0, y: 0, opacity: 0 }, { x: 10 - i * 12, y: -710 + i * 10, opacity: 1, duration: 1.1, ease: "power1.inOut" }, t0);
+      tl.to(d, { opacity: 0, scale: 0.4, transformOrigin: "50% 50%", duration: 0.2 }, t0 + 1.1);
+    });
+    gsap.utils.toArray(".s5-e").forEach((d, i) => {
+      const t0 = 2.4 + i * 0.35;
+      tl.fromTo(d, { x: 0, y: 0, opacity: 0 }, { x: 220, y: -620, opacity: 1, duration: 1.0, ease: "power1.inOut" }, t0);
+      tl.to(d, { opacity: 0, scale: 0.4, transformOrigin: "50% 50%", duration: 0.2 }, t0 + 1.0);
+    });
+    tl.fromTo("#s5-brainglow", { opacity: 0 }, { opacity: 0.28, duration: 1.2, ease: "sine.out" }, 2.1);
+    tl.fromTo("#s5-brain", { scale: 1, transformOrigin: "50% 50%" }, { scale: 1.05, duration: 0.3, ease: "power2.out", yoyo: true, repeat: 1 }, 2.3);
+    tl.fromTo("#s5-eyeglow", { opacity: 0 }, { opacity: 0.4, duration: 0.8, ease: "sine.out" }, 3.4);
+    tl.fromTo("#s5-iris", { scale: 1, transformOrigin: "50% 50%" }, { scale: 1.2, duration: 0.3, ease: "power2.out", yoyo: true, repeat: 1 }, 3.5);
+
+    tl.fromTo("#s5-t1", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2.2)" }, 2.2);
+    tl.fromTo("#s5-t2", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2.2)" }, 3.4);
+    window.__timelines["s5"] = tl;
+  </script>
+</template>

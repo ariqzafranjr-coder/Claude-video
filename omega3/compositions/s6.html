@@ -1,0 +1,138 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: "Nunito", sans-serif;
+      background: #dcecf8;
+    }
+    #s6-world,
+    #s6-stage {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+    }
+    .s6-chip {
+      position: absolute;
+      left: 120px;
+      width: 660px;
+      text-align: center;
+    }
+    .s6-chip .pill {
+      font-size: 34px;
+    }
+    #s6-chip1 {
+      top: 318px;
+    }
+    #s6-chip1 .pill {
+      background: #12305a;
+      color: #f6ead2;
+    }
+    #s6-chip2 {
+      top: 404px;
+    }
+    #s6-chip2 .pill {
+      background: #3f8a67;
+      color: #f6ead2;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s6" data-width="1080" data-height="1920">
+    <div id="s6-world" data-layout-allow-overflow>
+      <svg id="s6-stage" viewBox="0 0 1080 1920" data-layout-ignore>
+        <defs>
+          <linearGradient id="s6-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f2f8fd" />
+            <stop offset="0.6" stop-color="#cfe3f3" />
+            <stop offset="1" stop-color="#9cc3e3" />
+          </linearGradient>
+          <radialGradient id="s6-spot" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.9" />
+            <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="1080" height="1920" fill="url(#s6-bg)" />
+        <rect width="1080" height="1920" filter="url(#g-grain)" opacity="0.4" />
+        <circle id="s6-spotc" cx="450" cy="900" r="520" fill="url(#s6-spot)" />
+
+        <!-- Gelombang tanah liat di bawah -->
+        <g id="s6-waves" filter="url(#g-clay)">
+          <path d="M-100,1500 C100,1440 300,1560 520,1490 C740,1420 920,1540 1180,1470 L1180,1980 L-100,1980 Z" fill="#7fb6df" />
+          <path d="M-100,1640 C140,1590 340,1690 560,1630 C780,1570 960,1680 1180,1620 L1180,1980 L-100,1980 Z" fill="#4f8fc9" />
+        </g>
+
+        <!-- Podium -->
+        <g id="s6-podium" filter="url(#g-clay)">
+          <ellipse cx="450" cy="1250" rx="300" ry="64" fill="#e9f2fa" />
+          <path d="M150,1250 L150,1300 C150,1336 284,1366 450,1366 C616,1366 750,1336 750,1300 L750,1250 Z" fill="#c3dcef" />
+        </g>
+
+        <!-- Botol -->
+        <g id="s6-bottle">
+          <g filter="url(#g-clay)">
+            <rect x="262" y="690" width="376" height="540" rx="64" fill="#f7f7f3" />
+            <rect x="318" y="640" width="264" height="70" rx="18" fill="#eeeeea" />
+            <rect x="296" y="548" width="308" height="110" rx="28" fill="#fbfbf8" />
+          </g>
+          <g stroke="#dcdcd6" stroke-width="6" stroke-linecap="round">
+            <path d="M330,566 L330,640" /><path d="M370,566 L370,640" /><path d="M410,566 L410,640" />
+            <path d="M450,566 L450,640" /><path d="M490,566 L490,640" /><path d="M530,566 L530,640" /><path d="M570,566 L570,640" />
+          </g>
+          <!-- Label -->
+          <g filter="url(#g-clay-sm)">
+            <rect x="262" y="790" width="376" height="330" rx="16" fill="#2b3f8f" />
+          </g>
+          <g font-family="Nunito" text-anchor="middle">
+            <text x="450" y="866" font-size="64" font-weight="900" fill="#e8d9a4">StemLabs</text>
+            <rect x="300" y="886" width="300" height="5" rx="2" fill="#e8d9a4" opacity="0.6" />
+            <text x="450" y="950" font-size="46" font-weight="800" fill="#f6ead2">Omega 3 Fish Oil</text>
+            <text x="450" y="1006" font-size="40" font-weight="800" fill="#f6ead2">1000mg Soft Gel</text>
+            <text x="450" y="1054" font-size="40" font-weight="800" fill="#f6ead2">Capsule</text>
+            <text x="450" y="1098" font-size="30" font-weight="800" fill="#bcd0f0">50's</text>
+          </g>
+          <!-- Kilau melintas label -->
+          <rect id="s6-shine" x="200" y="700" width="60" height="520" fill="#ffffff" opacity="0.28" transform="skewX(-14)" />
+        </g>
+
+        <!-- Kapsul lembut emas -->
+        <g filter="url(#g-clay-sm)">
+          <g transform="translate(690,1232)"><g id="s6-k1"><ellipse rx="54" ry="24" fill="#f2b632" /><ellipse cx="-18" cy="-8" rx="16" ry="6" fill="#fff4cf" opacity="0.7" /></g></g>
+          <g transform="translate(790,1262)"><g id="s6-k2"><g transform="rotate(18)"><ellipse rx="54" ry="24" fill="#eca523" /><ellipse cx="-18" cy="-8" rx="16" ry="6" fill="#fff4cf" opacity="0.7" /></g></g></g>
+          <g transform="translate(200,1262)"><g id="s6-k3"><g transform="rotate(-14)"><ellipse rx="54" ry="24" fill="#f2b632" /><ellipse cx="-18" cy="-8" rx="16" ry="6" fill="#fff4cf" opacity="0.7" /></g></g></g>
+        </g>
+      </svg>
+
+      <div id="s6-chip1" class="s6-chip"><span id="s6-c1" class="pill">BUATAN NEW ZEALAND</span></div>
+      <div id="s6-chip2" class="s6-chip"><span id="s6-c2" class="pill">HALAL JAKIM</span></div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const D = 8;
+    tl.fromTo("#s6-world", { scale: 1.0, transformOrigin: "50% 18%" }, { scale: 1.06, duration: D, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s6-waves", { x: 0 }, { x: -60, duration: D, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s6-spotc", { opacity: 0.6 }, { opacity: 1, duration: 2, ease: "sine.inOut", yoyo: true, repeat: 3 }, 0);
+
+    // Podium ditekan, botol jatuh dan penyek seperti tanah liat
+    tl.fromTo("#s6-podium", { scaleX: 0.3, scaleY: 0.3, opacity: 0, transformOrigin: "50% 50%" }, { scaleX: 1, scaleY: 1, opacity: 1, duration: 0.5, ease: "back.out(1.8)" }, 0.3);
+    tl.fromTo("#s6-bottle", { y: -1300, scaleX: 1, scaleY: 1, transformOrigin: "50% 100%" }, { y: 0, duration: 0.55, ease: "power2.in" }, 0.6);
+    tl.to("#s6-bottle", { scaleX: 1.12, scaleY: 0.86, duration: 0.12, ease: "power2.out" }, 1.15);
+    tl.to("#s6-bottle", { scaleX: 1, scaleY: 1, duration: 0.7, ease: "elastic.out(1, 0.45)" }, 1.27);
+    tl.fromTo("#s6-shine", { x: 0 }, { x: 520, duration: 0.9, ease: "power2.inOut" }, 2.0);
+    tl.fromTo("#s6-shine", { x: 0 }, { x: 520, duration: 0.9, ease: "power2.inOut", immediateRender: false }, 5.6);
+
+    // Kapsul jatuh dan melantun
+    [["#s6-k1", 2.3], ["#s6-k2", 2.55], ["#s6-k3", 2.8]].forEach(([k, t]) => {
+      tl.fromTo(k, { y: -900, scaleX: 1, scaleY: 1, transformOrigin: "50% 100%" }, { y: 0, duration: 0.5, ease: "power2.in" }, t);
+      tl.to(k, { scaleX: 1.25, scaleY: 0.7, duration: 0.1, ease: "power2.out" }, t + 0.5);
+      tl.to(k, { scaleX: 1, scaleY: 1, duration: 0.5, ease: "elastic.out(1, 0.4)" }, t + 0.6);
+    });
+
+    tl.fromTo("#s6-c1", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2.2)" }, 4.0);
+    tl.fromTo("#s6-c2", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2.2)" }, 5.2);
+    window.__timelines["s6"] = tl;
+  </script>
+</template>

@@ -1,0 +1,154 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: "Nunito", sans-serif;
+      background: #22285a;
+    }
+    #s4-world,
+    #s4-stage {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+    }
+    #s4-title {
+      top: 314px;
+      font-size: 104px;
+    }
+    #s4-title .w {
+      display: inline-block;
+    }
+    #s4-panel {
+      position: absolute;
+      top: 1086px;
+      left: 130px;
+      width: 640px;
+      height: 150px;
+      border-radius: 48px;
+      background: #f3e4c6;
+    }
+    #s4-note {
+      position: absolute;
+      top: 1104px;
+      left: 130px;
+      width: 640px;
+      text-align: center;
+      color: #12305a;
+    }
+    #s4-note b {
+      display: block;
+      font-size: 46px;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+    #s4-note span {
+      display: block;
+      font-size: 32px;
+      font-weight: 800;
+      color: #8a4b12;
+      letter-spacing: 0.04em;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s4" data-width="1080" data-height="1920">
+    <div id="s4-world" data-layout-allow-overflow>
+      <svg id="s4-stage" viewBox="0 0 1080 1920" data-layout-ignore>
+        <defs>
+          <linearGradient id="s4-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1b2c5c" />
+            <stop offset="0.6" stop-color="#2e2a5e" />
+            <stop offset="1" stop-color="#4a2747" />
+          </linearGradient>
+          <radialGradient id="s4-warm" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#ff8a6a" stop-opacity="0.55" />
+            <stop offset="0.6" stop-color="#f2b632" stop-opacity="0.12" />
+            <stop offset="1" stop-color="#f2b632" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="1080" height="1920" fill="url(#s4-bg)" />
+        <rect width="1080" height="1920" filter="url(#g-grain)" opacity="0.6" />
+        <circle id="s4-glow" cx="450" cy="840" r="420" fill="url(#s4-warm)" />
+
+        <!-- Garis denyutan tanah liat -->
+        <g filter="url(#g-clay-sm)">
+          <path id="s4-ecg" d="M-40,1400 L260,1400 L300,1340 L340,1470 L380,1300 L420,1400 L700,1400 L740,1350 L780,1450 L820,1400 L1120,1400"
+            stroke="#f2b632" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="1700" opacity="0.75" />
+        </g>
+
+        <!-- Orbit belakang (pudar) -->
+        <ellipse cx="450" cy="930" rx="330" ry="96" fill="none" stroke="#f2b632" stroke-width="4" stroke-dasharray="4 18" opacity="0.35" transform="rotate(-12 450 930)" />
+
+        <!-- Jantung -->
+        <g transform="translate(450,915) scale(0.88)">
+          <g id="s4-heart">
+            <g filter="url(#g-clay)">
+              <path d="M-40,-170 C-44,-230 -20,-262 18,-262 C40,-262 50,-246 50,-226 L50,-150 Z" fill="#4f7fc0" />
+              <path d="M20,-176 C26,-250 70,-286 118,-270 C146,-260 150,-232 136,-214 C112,-226 90,-216 84,-170 Z" fill="#c8453d" />
+              <path d="M0,150 C-40,100 -220,20 -220,-90 C-220,-190 -110,-236 0,-150 C110,-236 220,-190 220,-90 C220,20 40,100 0,150 Z" fill="#d6453d" />
+              <path d="M-150,-120 C-120,-170 -60,-176 -30,-140" stroke="#ef8a7a" stroke-width="22" stroke-linecap="round" fill="none" />
+            </g>
+          </g>
+        </g>
+
+        <!-- Titisan omega-3 mengorbit -->
+        <g id="s4-drops" filter="url(#g-clay-sm)">
+          <path class="s4-o" d="M0,-30 C10,-14 22,-4 22,10 C22,24 12,32 0,32 C-12,32 -22,24 -22,10 C-22,-4 -10,-14 0,-30 Z" fill="#f2b632" />
+          <path class="s4-o" d="M0,-30 C10,-14 22,-4 22,10 C22,24 12,32 0,32 C-12,32 -22,24 -22,10 C-22,-4 -10,-14 0,-30 Z" fill="#f2b632" />
+          <path class="s4-o" d="M0,-30 C10,-14 22,-4 22,10 C22,24 12,32 0,32 C-12,32 -22,24 -22,10 C-22,-4 -10,-14 0,-30 Z" fill="#f2b632" />
+          <path class="s4-o" d="M0,-30 C10,-14 22,-4 22,10 C22,24 12,32 0,32 C-12,32 -22,24 -22,10 C-22,-4 -10,-14 0,-30 Z" fill="#f2b632" />
+          <path class="s4-o" d="M0,-30 C10,-14 22,-4 22,10 C22,24 12,32 0,32 C-12,32 -22,24 -22,10 C-22,-4 -10,-14 0,-30 Z" fill="#f2b632" />
+        </g>
+      </svg>
+
+      <h1 id="s4-title" class="col ttl">
+        <span class="w">Menyokong</span> <span class="w">kesihatan</span> <span class="w">jantung</span>
+      </h1>
+      <div id="s4-panel" class="clay"></div>
+      <p id="s4-note"><b>Ikan berlemak 2× seminggu</b><span>SARANAN AHA</span></p>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const D = 7;
+    tl.fromTo("#s4-world", { scale: 1.0, transformOrigin: "50% 18%" }, { scale: 1.05, duration: D, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s4-title .w", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "back.out(1.6)", stagger: 0.16 }, 0.35);
+
+    // Jantung ditekan masuk, kemudian berdenyut tenang (~70 seminit)
+    tl.fromTo("#s4-heart", { scale: 0.2, opacity: 0, transformOrigin: "50% 60%" }, { scale: 1, opacity: 1, duration: 0.7, ease: "elastic.out(1, 0.55)" }, 0.3);
+    for (let t = 1.2; t < D - 0.3; t += 0.86) {
+      tl.to("#s4-heart", { scale: 1.07, duration: 0.11, ease: "power2.out" }, t);
+      tl.to("#s4-heart", { scale: 1, duration: 0.32, ease: "power2.inOut" }, t + 0.11);
+      tl.fromTo("#s4-glow", { opacity: 1 }, { opacity: 0.55, duration: 0.6, ease: "sine.out", immediateRender: t === 1.2 }, t);
+    }
+    tl.fromTo("#s4-ecg", { strokeDashoffset: 1700 }, { strokeDashoffset: -1700, duration: D, ease: "none" }, 0);
+
+    // Orbit: sudut ialah fungsi masa timeline (deterministik); di belakang jantung = pudar
+    const drops = gsap.utils.toArray(".s4-o");
+    const orbit = { a: 0 };
+    const place = () => {
+      drops.forEach((d, i) => {
+        const a = orbit.a + (i * Math.PI * 2) / drops.length;
+        const x = Math.cos(a) * 330, y = Math.sin(a) * 96;
+        const r = (-12 * Math.PI) / 180;
+        const front = Math.sin(a) > 0;
+        gsap.set(d, {
+          x: 450 + x * Math.cos(r) - y * Math.sin(r),
+          y: 930 + x * Math.sin(r) + y * Math.cos(r),
+          scale: front ? 1.15 : 0.8,
+          opacity: front ? 1 : 0.45,
+        });
+      });
+    };
+    tl.fromTo(orbit, { a: 0 }, { a: Math.PI * 2 * 1.1, duration: D, ease: "none", onUpdate: place }, 0);
+    tl.fromTo("#s4-drops", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.9);
+
+    tl.fromTo("#s4-panel", { scaleX: 0.2, scaleY: 0.5, opacity: 0, transformOrigin: "50% 50%" }, { scaleX: 1, scaleY: 1, opacity: 1, duration: 0.55, ease: "back.out(1.6)" }, 3.5);
+    tl.fromTo("#s4-note", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 3.75);
+    place();
+    window.__timelines["s4"] = tl;
+  </script>
+</template>

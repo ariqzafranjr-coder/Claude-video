@@ -1,0 +1,162 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: "Nunito", sans-serif;
+      background: #efe2c8;
+    }
+    #s3-world,
+    #s3-lab {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+    }
+    #s3-title {
+      top: 314px;
+      font-size: 112px;
+      color: #12305a;
+    }
+    #s3-title .w {
+      display: inline-block;
+    }
+    #s3-chips {
+      top: 602px;
+    }
+    #s3-chips .pill {
+      margin: 0 8px;
+      background: #12305a;
+      color: #f6ead2;
+      font-size: 32px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s3" data-width="1080" data-height="1920">
+    <div id="s3-world" data-layout-allow-overflow>
+      <svg id="s3-lab" viewBox="0 0 1080 1920" data-layout-ignore>
+        <defs>
+          <linearGradient id="s3-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f7eedc" />
+            <stop offset="1" stop-color="#dcc6a0" />
+          </linearGradient>
+          <radialGradient id="s3-light" cx="0.45" cy="0.45" r="0.6">
+            <stop offset="0" stop-color="#fff8ea" stop-opacity="0.9" />
+            <stop offset="1" stop-color="#fff8ea" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="1080" height="1920" fill="url(#s3-bg)" />
+        <rect id="s3-glow" width="1080" height="1920" fill="url(#s3-light)" />
+        <rect width="1080" height="1920" filter="url(#g-grain)" opacity="0.5" />
+
+        <!-- Meja makmal -->
+        <g filter="url(#g-clay)">
+          <path d="M-60,1440 C200,1410 880,1410 1140,1440 L1140,1980 L-60,1980 Z" fill="#c99b6d" />
+        </g>
+
+        <!-- Tiub sisi dan bekas kotoran -->
+        <g filter="url(#g-clay-sm)">
+          <path d="M404,1000 L250,1000 L250,1150" stroke="#bfe6ec" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+        </g>
+        <g filter="url(#g-clay)">
+          <path d="M150,1160 L350,1160 C346,1250 320,1300 250,1300 C180,1300 154,1250 150,1160 Z" fill="#8f9aa2" />
+        </g>
+        <!-- Butiran kelabu (logam berat, bahan cemar) bergerak ke bekas -->
+        <g id="s3-dirt" filter="url(#g-clay-sm)">
+          <circle class="s3-p" cx="430" cy="1000" r="12" fill="#5d666d" />
+          <circle class="s3-p" cx="430" cy="1000" r="10" fill="#6e777e" />
+          <circle class="s3-p" cx="430" cy="1000" r="13" fill="#4f575d" />
+          <circle class="s3-p" cx="430" cy="1000" r="9" fill="#737c83" />
+          <circle class="s3-p" cx="430" cy="1000" r="11" fill="#5d666d" />
+          <circle class="s3-p" cx="430" cy="1000" r="10" fill="#4f575d" />
+        </g>
+        <g filter="url(#g-clay-sm)">
+          <circle cx="215" cy="1185" r="13" fill="#4f575d" />
+          <circle cx="262" cy="1195" r="11" fill="#6e777e" />
+          <circle cx="292" cy="1180" r="10" fill="#5d666d" />
+        </g>
+
+        <!-- Turus penyulingan -->
+        <g filter="url(#g-clay)">
+          <rect x="396" y="780" width="128" height="370" rx="54" fill="#bfe6ec" />
+        </g>
+        <path id="s3-coil" d="M430,820 C500,840 500,870 430,890 C360,910 360,940 430,960 C500,980 500,1010 430,1030 C360,1050 360,1080 430,1100"
+          stroke="#f4c24e" stroke-width="12" stroke-linecap="round" fill="none" stroke-dasharray="420" opacity="0.95" />
+
+        <!-- Corong berisi minyak mentah -->
+        <g filter="url(#g-clay)">
+          <path d="M310,690 L610,690 L500,790 L420,790 Z" fill="#d8ecef" />
+        </g>
+        <g transform="translate(460,742)">
+          <g id="s3-raw">
+            <ellipse cx="0" cy="0" rx="118" ry="32" fill="#a8742c" />
+            <circle cx="-50" cy="-4" r="9" fill="#5d666d" />
+            <circle cx="20" cy="6" r="8" fill="#5d666d" />
+            <circle cx="62" cy="-6" r="7" fill="#4f575d" />
+          </g>
+        </g>
+
+        <!-- Muncung dan titisan emas yang bersih -->
+        <g filter="url(#g-clay-sm)">
+          <rect x="440" y="1140" width="40" height="44" rx="14" fill="#bfe6ec" />
+        </g>
+        <g filter="url(#g-clay-sm)">
+          <path class="s3-d" d="M460,1190 C468,1204 476,1212 476,1222 C476,1232 468,1238 460,1238 C452,1238 444,1232 444,1222 C444,1212 452,1204 460,1190 Z" fill="#f2b632" />
+          <path class="s3-d" d="M460,1190 C468,1204 476,1212 476,1222 C476,1232 468,1238 460,1238 C452,1238 444,1232 444,1222 C444,1212 452,1204 460,1190 Z" fill="#f2b632" />
+          <path class="s3-d" d="M460,1190 C468,1204 476,1212 476,1222 C476,1232 468,1238 460,1238 C452,1238 444,1232 444,1222 C444,1212 452,1204 460,1190 Z" fill="#f2b632" />
+        </g>
+
+        <!-- Gelas penadah -->
+        <g filter="url(#g-clay)">
+          <path d="M370,1270 L550,1270 L536,1430 C534,1446 522,1456 506,1456 L414,1456 C398,1456 386,1446 384,1430 Z" fill="#d8ecef" />
+        </g>
+        <g transform="translate(460,1446)">
+          <rect id="s3-level" x="-72" y="-120" width="144" height="120" rx="20" fill="#f2b632" opacity="0.92" />
+        </g>
+      </svg>
+
+      <h1 id="s3-title" class="col ttl">
+        <span class="w">Penyulingan</span> <span class="w">molekul</span>
+      </h1>
+      <div id="s3-chips" class="col">
+        <span id="s3-c1" class="pill">− LOGAM BERAT</span><span id="s3-c2" class="pill">− BAHAN CEMAR</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const D = 6;
+    tl.fromTo("#s3-world", { scale: 1.06, transformOrigin: "50% 18%" }, { scale: 1.0, duration: D, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s3-glow", { x: -60 }, { x: 60, duration: D, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s3-title .w", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "back.out(1.6)", stagger: 0.2 }, 0.35);
+
+    // Minyak mentah menyusut, gegelung 'menyala' dari atas ke bawah
+    tl.fromTo("#s3-raw", { scaleX: 1, scaleY: 1, transformOrigin: "50% 50%" }, { scaleX: 0.5, scaleY: 0.5, duration: 4.5, ease: "sine.inOut", transformOrigin: "50% 50%" }, 0.8);
+    tl.fromTo("#s3-coil", { strokeDashoffset: 420 }, { strokeDashoffset: 0, duration: 1.6, ease: "power1.inOut" }, 0.7);
+
+    // Butiran kelabu keluar ke kiri lalu jatuh ke bekas
+    gsap.utils.toArray(".s3-p").forEach((p, i) => {
+      const t0 = 1.6 + i * 0.5;
+      tl.fromTo(p, { x: 0, y: 0, opacity: 0 }, { x: -180, y: 0, opacity: 1, duration: 0.55, ease: "none" }, t0);
+      tl.to(p, { y: 175, duration: 0.4, ease: "power2.in" }, t0 + 0.55);
+      tl.to(p, { opacity: 0, duration: 0.15 }, t0 + 0.95);
+    });
+
+    // Titisan emas jatuh ke gelas, paras naik
+    gsap.utils.toArray(".s3-d").forEach((d, i) => {
+      for (let k = 0; k < 3; k++) {
+        const t0 = 1.9 + i * 0.4 + k * 1.2;
+        tl.fromTo(d, { y: 0, opacity: 0, scaleY: 1, transformOrigin: "50% 100%" }, { y: 0, opacity: 1, duration: 0.12, transformOrigin: "50% 100%" }, t0);
+        tl.to(d, { y: 150, scaleY: 1.25, duration: 0.42, ease: "power2.in", transformOrigin: "50% 100%" }, t0 + 0.12);
+        tl.to(d, { opacity: 0, duration: 0.08 }, t0 + 0.54);
+      }
+    });
+    tl.fromTo("#s3-level", { scaleY: 0.08, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 3.6, ease: "sine.inOut", transformOrigin: "50% 100%" }, 2.1);
+
+    tl.fromTo("#s3-c1", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2.2)" }, 3.2);
+    tl.fromTo("#s3-c2", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2.2)" }, 3.8);
+    window.__timelines["s3"] = tl;
+  </script>
+</template>

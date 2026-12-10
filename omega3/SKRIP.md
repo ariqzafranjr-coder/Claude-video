@@ -2,7 +2,7 @@
 
 Untuk umum, suasana tenang. Suara latar lelaki, tenang dan berwibawa (dibuat selepas skrip dan gambar diluluskan).
 
-**Suara:** ElevenLabs "Imran - Malay Calm Narrator" (voice ID `3jxi1CZwNEucz07D3nOw`, bahasa Melayu Malaysia, lelaki, tenang), model `eleven_multilingual_v2`. Anggaran skrip penuh: ~566 kredit untuk satu take.
+**Suara:** ElevenLabs "Imran - Malay Calm Narrator" (voice ID `3jxi1CZwNEucz07D3nOw`, bahasa Melayu Malaysia, lelaki, tenang), model `eleven_multilingual_v2`. Anggaran skrip penuh: ~566 kredit untuk satu take. Anda jana sendiri: lihat `SKRIP-SUARA.md` untuk teks sedia tampal.
 
 ## 1. Semakan fakta
 
@@ -38,7 +38,7 @@ Video ini menyediakan ruang untuk nombor KKLIU pada babak akhir. Jika video ini 
 | 4. Jantung | 18–25 s | "EPA dan DHA menyokong kesihatan jantung. Pakar jantung menyarankan ikan berlemak dua kali seminggu." | Menyokong kesihatan jantung / 2× seminggu ikan berlemak (AHA) | Jantung tanah liat berdenyut perlahan | whoosh, thump seiring denyutan |
 | 5. Otak & mata | 25–31 s | "DHA pula banyak terdapat dalam otak dan retina mata." | DHA: otak + retina mata | Kepala tanah liat, otak & mata bercahaya emas | detik halus |
 | 6. Produk | 31–39 s | "StemLabs Omega-3 Fish Oil, 1000 miligram. Dibuat di New Zealand, halal JAKIM." | StemLabs Omega-3 Fish Oil 1000mg / Made in New Zealand / Halal JAKIM | Botol tanah liat ditekan masuk, kapsul jatuh | chime lembut bila botol muncul |
-| 7. Penutup | 39–45 s | "Jadikan omega-3 sebahagian rutin sihat anda. StemLabs, dari laut, untuk anda." | Rutin sihat anda / StemLabs / [KKLIU xxxx/20xx] / Bukan pengganti diet seimbang. Rujuk doktor jika hamil atau mengambil ubat pencair darah. | Kawanan ikan berpusing membentuk bulatan | whoosh penutup |
+| 7. Penutup | 39–45 s | "Jadikan omega-3 sebahagian rutin sihat anda. StemLabs, dari laut, untuk anda." | StemLabs / Dari laut, untuk anda / [KKLIU xxxx/20xx] / Bukan pengganti diet seimbang. Rujuk doktor jika hamil atau mengambil ubat pencair darah. | Kawanan ikan berpusing membentuk bulatan | whoosh penutup |
 
 Tuntutan yang sengaja tidak dipakai: mata kering, AMD, kemurungan/keresahan, sakit sendi/saraf, "mengurangkan risiko penyakit jantung", dan "bebas sepenuhnya daripada logam berat".
 

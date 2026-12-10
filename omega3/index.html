@@ -37,14 +37,155 @@
         height: 100%;
         font-family: var(--font-display);
       }
+      /* Dikongsi semua babak */
+      .clay { filter: url(#g-clay); }
+      .clay-sm { filter: url(#g-clay-sm); }
+      .clay-txt { filter: url(#g-clay-txt); }
+      .pill {
+        display: inline-block;
+        padding: 14px 34px 16px;
+        border-radius: 999px;
+        font-size: 36px;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+        filter: url(#g-clay-sm);
+      }
+      .ttl {
+        color: #f6ead2;
+        font-weight: 900;
+        line-height: 1.02;
+        letter-spacing: -0.01em;
+        filter: url(#g-clay-txt);
+      }
+      .col {
+        position: absolute;
+        left: 120px;
+        width: 768px;
+        text-align: center;
+      }
+      #wave {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 2400px;
+        z-index: 100;
+        pointer-events: none;
+      }
     </style>
   </head>
   <body>
+    <!-- Penapis tanah liat dikongsi: alpha dikaburkan jadi 'bantal', hingar jadi cap jari, lampu dari kiri atas -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+          <filter id="g-clay" x="-15%" y="-15%" width="130%" height="140%" color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="11" result="soft" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="n" />
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.45 0" result="nA" />
+            <feComposite in="soft" in2="nA" operator="arithmetic" k2="1" k3="0.22" result="height" />
+            <feDiffuseLighting in="height" surfaceScale="7" diffuseConstant="1.05" lighting-color="#ffffff" result="diff">
+              <feDistantLight azimuth="235" elevation="48" />
+            </feDiffuseLighting>
+            <feSpecularLighting in="height" surfaceScale="7" specularConstant="0.32" specularExponent="16" lighting-color="#fff6e6" result="spec">
+              <feDistantLight azimuth="235" elevation="56" />
+            </feSpecularLighting>
+            <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="1.22" result="lit" />
+            <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn" />
+            <feComposite in="lit" in2="specIn" operator="arithmetic" k2="1" k3="0.55" result="litspec" />
+            <feComposite in="litspec" in2="SourceAlpha" operator="in" result="clay" />
+            <feGaussianBlur in="SourceAlpha" stdDeviation="10" result="sb" />
+            <feOffset in="sb" dx="6" dy="14" result="so" />
+            <feFlood flood-color="#04182c" flood-opacity="0.42" />
+            <feComposite in2="so" operator="in" result="shadow" />
+            <feMerge><feMergeNode in="shadow" /><feMergeNode in="clay" /></feMerge>
+          </filter>
+          <filter id="g-clay-sm" x="-15%" y="-25%" width="130%" height="160%" color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="soft" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3" result="n" />
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.4 0" result="nA" />
+            <feComposite in="soft" in2="nA" operator="arithmetic" k2="1" k3="0.18" result="height" />
+            <feDiffuseLighting in="height" surfaceScale="5" diffuseConstant="1.05" lighting-color="#ffffff" result="diff">
+              <feDistantLight azimuth="235" elevation="50" />
+            </feDiffuseLighting>
+            <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="1.2" result="lit" />
+            <feComposite in="lit" in2="SourceAlpha" operator="in" result="clay" />
+            <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="sb" />
+            <feOffset in="sb" dx="3" dy="8" result="so" />
+            <feFlood flood-color="#04182c" flood-opacity="0.45" />
+            <feComposite in2="so" operator="in" result="shadow" />
+            <feMerge><feMergeNode in="shadow" /><feMergeNode in="clay" /></feMerge>
+          </filter>
+          <filter id="g-clay-txt" x="-10%" y="-20%" width="120%" height="150%" color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="6" result="soft" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="11" result="n" />
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.4 0" result="nA" />
+            <feComposite in="soft" in2="nA" operator="arithmetic" k2="1" k3="0.2" result="height" />
+            <feDiffuseLighting in="height" surfaceScale="6" diffuseConstant="1.05" lighting-color="#ffffff" result="diff">
+              <feDistantLight azimuth="235" elevation="50" />
+            </feDiffuseLighting>
+            <feSpecularLighting in="height" surfaceScale="6" specularConstant="0.3" specularExponent="18" lighting-color="#ffffff" result="spec">
+              <feDistantLight azimuth="235" elevation="58" />
+            </feSpecularLighting>
+            <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="1.2" result="lit" />
+            <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn" />
+            <feComposite in="lit" in2="specIn" operator="arithmetic" k2="1" k3="0.5" result="litspec" />
+            <feComposite in="litspec" in2="SourceAlpha" operator="in" result="clay" />
+            <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="sb" />
+            <feOffset in="sb" dx="5" dy="12" result="so" />
+            <feFlood flood-color="#03142a" flood-opacity="0.55" />
+            <feComposite in2="so" operator="in" result="shadow" />
+            <feMerge><feMergeNode in="shadow" /><feMergeNode in="clay" /></feMerge>
+          </filter>
+          <filter id="g-clay-fish" x="-15%" y="-20%" width="130%" height="150%" color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="soft" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="5" result="n" />
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.4 0" result="nA" />
+            <feComposite in="soft" in2="nA" operator="arithmetic" k2="1" k3="0.2" result="height" />
+            <feDiffuseLighting in="height" surfaceScale="6" diffuseConstant="1.05" lighting-color="#ffffff" result="diff">
+              <feDistantLight azimuth="235" elevation="48" />
+            </feDiffuseLighting>
+            <feSpecularLighting in="height" surfaceScale="6" specularConstant="0.35" specularExponent="16" lighting-color="#ffffff" result="spec">
+              <feDistantLight azimuth="235" elevation="56" />
+            </feSpecularLighting>
+            <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="1.22" result="lit" />
+            <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn" />
+            <feComposite in="lit" in2="specIn" operator="arithmetic" k2="1" k3="0.6" result="litspec" />
+            <feComposite in="litspec" in2="SourceAlpha" operator="in" result="clay" />
+            <feGaussianBlur in="SourceAlpha" stdDeviation="6" result="sb" />
+            <feOffset in="sb" dx="4" dy="12" result="so" />
+            <feFlood flood-color="#04182c" flood-opacity="0.4" />
+            <feComposite in2="so" operator="in" result="shadow" />
+            <feMerge><feMergeNode in="shadow" /><feMergeNode in="clay" /></feMerge>
+          </filter>
+          <!-- Tekstur tangan pada latar: hingar lembut berskala besar -->
+          <filter id="g-grain" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="3" seed="2" />
+            <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.16 0" />
+          </filter>
+          <filter id="g-soft" x="-30%" y="-10%" width="160%" height="120%">
+            <feGaussianBlur stdDeviation="22" />
+          </filter>
+          <filter id="g-far" x="-20%" y="-30%" width="140%" height="160%">
+            <feGaussianBlur stdDeviation="3" />
+          </filter>
+          <!-- Ikan bilis tanah liat, menghadap kanan -->
+          <symbol id="g-fish" viewBox="-50 -20 270 110" overflow="visible">
+            <path d="M14,40 L-40,6 C-28,28 -28,52 -40,74 Z" fill="#4f7899" />
+            <path d="M92,14 L118,-10 L134,16 Z" fill="#4f7899" />
+            <path d="M4,40 C44,6 156,2 206,34 C214,40 214,44 206,50 C156,80 44,76 4,40 Z" fill="#6a93b5" />
+            <path d="M12,44 C60,72 150,74 204,50 C160,60 70,62 12,44 Z" fill="#e4ebee" />
+            <path d="M30,42 C84,47 146,47 196,41" stroke="#cfdde6" stroke-width="6" stroke-linecap="round" fill="none" />
+            <circle cx="184" cy="36" r="7" fill="#0d1620" />
+            <circle cx="186" cy="34" r="2.2" fill="#ffffff" />
+          </symbol>
+      </defs>
+    </svg>
     <div
       id="root"
       data-composition-id="main"
       data-start="0"
-      data-duration="6"
+      data-duration="45"
       data-width="1080"
       data-height="1920"
     >
@@ -60,9 +201,100 @@
         data-width="1080"
         data-height="1920"
       ></div>
+      <!-- Babak 2: sumber -->
+      <div
+        id="s2"
+        data-composition-id="s2"
+        data-composition-src="compositions/s2.html"
+        data-start="6"
+        data-duration="6"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <!-- Babak 3: ketulenan -->
+      <div
+        id="s3"
+        data-composition-id="s3"
+        data-composition-src="compositions/s3.html"
+        data-start="12"
+        data-duration="6"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <!-- Babak 4: jantung -->
+      <div
+        id="s4"
+        data-composition-id="s4"
+        data-composition-src="compositions/s4.html"
+        data-start="18"
+        data-duration="7"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <!-- Babak 5: otak & mata -->
+      <div
+        id="s5"
+        data-composition-id="s5"
+        data-composition-src="compositions/s5.html"
+        data-start="25"
+        data-duration="6"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <!-- Babak 6: produk -->
+      <div
+        id="s6"
+        data-composition-id="s6"
+        data-composition-src="compositions/s6.html"
+        data-start="31"
+        data-duration="8"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <!-- Babak 7: penutup -->
+      <div
+        id="s7"
+        data-composition-id="s7"
+        data-composition-src="compositions/s7.html"
+        data-start="39"
+        data-duration="6"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <!-- Peralihan: gelombang tanah liat naik menutup, kemudian terus naik membuka babak baharu -->
+      <svg id="wave" class="clip" data-start="0" data-duration="45" data-track-index="2" viewBox="0 0 1080 2400" data-layout-ignore>
+        <g class="clay">
+          <path d="M-80,150 C60,40 200,200 340,110 C480,20 620,190 760,100 C900,10 1020,160 1160,90 L1160,2300 C1020,2380 900,2240 760,2320 C620,2400 480,2250 340,2330 C200,2410 60,2260 -80,2340 Z" fill="#5fb3c4" />
+          <path d="M-80,330 C80,250 220,390 380,300 C540,210 680,370 840,290 C960,230 1060,330 1160,280 L1160,520 C1040,580 940,470 820,540 C680,620 540,470 380,560 C220,650 80,500 -80,580 Z" fill="#8fd3df" opacity="0.75" />
+        </g>
+      </svg>
+
+      <!-- Kesan bunyi (tools/sfx.py, dijana oleh sfx_plan.py) -->
+      <audio id="sfx" class="clip" data-start="0" data-duration="45" data-track-index="3" data-volume="1" src="assets/audio/sfx.wav"></audio>
     </div>
     <script>
-      window.__timelines["main"] = gsap.timeline({ paused: true });
+      const tl = gsap.timeline({ paused: true });
+      // Gelombang di luar skrin (bawah) sehingga sempadan babak
+      tl.set("#wave", { y: 1990 }, 0);
+      [6, 12, 18, 25, 31, 39].forEach((t) => {
+        tl.fromTo("#wave", { y: 1990 }, { y: -260, duration: 0.5, ease: "sine.in" }, t - 0.5);
+        tl.to("#wave", { y: -2500, duration: 0.55, ease: "sine.out" }, t);
+        tl.set("#wave", { y: 1990 }, t + 0.56);
+      });
+      window.__timelines["main"] = tl;
     </script>
   </body>
 </html>
