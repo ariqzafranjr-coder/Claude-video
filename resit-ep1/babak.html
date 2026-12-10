@@ -508,9 +508,12 @@ grainOn(.2);
 /* ==== [10] SCENE ==== */
 const SCENE = {
   dur: WAKTU.dur, babak1: WAKTU.e, kulit: 2.6,
-  kata: [...kataDari('Mesin ni rosak lagi ke?', 5.4, 6.6), ...kataDari('Cik, tunggu! Resit cik—', 25.3, 26.9)],
+  kata: [   // masa perkataan sebenar daripada ElevenLabs
+    {w: 'Mesin', t0: 5.4, t1: 5.8}, {w: 'ni', t0: 5.84, t1: 5.88}, {w: 'rosak', t0: 5.96, t1: 6.28}, {w: 'lagi', t0: 6.4, t1: 6.68}, {w: 'ke?', t0: 6.76, t1: 7.24}, {w: 'Cik,', t0: 25.3, t1: 25.78}, {w: 'tunggu!', t0: 25.86, t1: 26.74}, {w: 'Resit', t0: 26.86, t1: 27.14}, {w: 'cik—', t0: 27.18, t1: 27.86}],
   sub: {gaya: 'polos', font: "700 60px 'Zen Maru Gothic'", aksen: '#FF5C8A', kunci: ['rosak', 'tunggu!'], y: .8, maks: 4},
-  audio: {vo: [], sfx: [{src: 'assets/audio/pratonton.wav', at: 0, vol: 1}], music: null},   // bunyi SEMENTARA (bunyi_pratonton.py)
+  audio: {vo: [{src: 'assets/audio/vo1.mp3', at: 5.24, teks: 'Mesin ni rosak lagi ke?'},
+               {src: 'assets/audio/vo2.mp3', at: 25.22, teks: 'Cik, tunggu! Resit cik—'}],
+         sfx: [{src: 'assets/audio/pratonton.wav', at: 0, vol: .75}], music: null},   // sfx: bunyi SEMENTARA (bunyi_pratonton.py)
   muat: () => document.fonts.load("700 30px 'Courier Prime'").then(() => { RESIT = bakarResit(); }),
   build(tl) {
     wIn(tl, JUD, .35, {st: .12, d: .6}); tl.to(EP, {opacity: 1, duration: .5}, 1.0);
