@@ -118,7 +118,7 @@
 
   <script>
     const tl = gsap.timeline({ paused: true });
-    const D = 6;
+    const D = 4.7;
     tl.fromTo("#s5-world", { scale: 1.0, transformOrigin: "50% 18%" }, { scale: 1.06, duration: D, ease: "sine.inOut" }, 0);
     tl.fromTo("#s5-blobs", { y: 0 }, { y: -50, duration: D, ease: "sine.inOut" }, 0);
     tl.fromTo("#s5-title", { scaleX: 1.08, scaleY: 0.85, opacity: 0, transformOrigin: "50% 100%" }, { scaleX: 1, scaleY: 1, opacity: 1, duration: 0.7, ease: "elastic.out(1, 0.55)" }, 0.3);

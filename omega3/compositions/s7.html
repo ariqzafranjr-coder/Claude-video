@@ -122,7 +122,7 @@
 
   <script>
     const tl = gsap.timeline({ paused: true });
-    const D = 6;
+    const D = 6.5;
     tl.fromTo("#s7-world", { scale: 1.05, transformOrigin: "50% 18%" }, { scale: 1.0, duration: D, ease: "sine.out" }, 0);
     tl.fromTo("#s7-rays", { x: -14 }, { x: 14, duration: D, ease: "sine.inOut" }, 0);
     tl.fromTo("#s7-ring", { rotation: -30, svgOrigin: "0 0" }, { rotation: 100, svgOrigin: "0 0", duration: D, ease: "none" }, 0);

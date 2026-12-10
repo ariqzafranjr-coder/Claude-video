@@ -195,7 +195,7 @@
         data-composition-id="s1"
         data-composition-src="compositions/s1.html"
         data-start="0"
-        data-duration="6"
+        data-duration="6.3"
         data-track-index="1"
         data-track-kind="graphics"
         data-width="1080"
@@ -206,8 +206,8 @@
         id="s2"
         data-composition-id="s2"
         data-composition-src="compositions/s2.html"
-        data-start="6"
-        data-duration="6"
+        data-start="6.3"
+        data-duration="6.4"
         data-track-index="1"
         data-track-kind="graphics"
         data-width="1080"
@@ -218,8 +218,8 @@
         id="s3"
         data-composition-id="s3"
         data-composition-src="compositions/s3.html"
-        data-start="12"
-        data-duration="6"
+        data-start="12.7"
+        data-duration="7"
         data-track-index="1"
         data-track-kind="graphics"
         data-width="1080"
@@ -230,8 +230,8 @@
         id="s4"
         data-composition-id="s4"
         data-composition-src="compositions/s4.html"
-        data-start="18"
-        data-duration="7"
+        data-start="19.7"
+        data-duration="7.6"
         data-track-index="1"
         data-track-kind="graphics"
         data-width="1080"
@@ -242,8 +242,8 @@
         id="s5"
         data-composition-id="s5"
         data-composition-src="compositions/s5.html"
-        data-start="25"
-        data-duration="6"
+        data-start="27.3"
+        data-duration="4.7"
         data-track-index="1"
         data-track-kind="graphics"
         data-width="1080"
@@ -254,8 +254,8 @@
         id="s6"
         data-composition-id="s6"
         data-composition-src="compositions/s6.html"
-        data-start="31"
-        data-duration="8"
+        data-start="32"
+        data-duration="6.5"
         data-track-index="1"
         data-track-kind="graphics"
         data-width="1080"
@@ -266,8 +266,8 @@
         id="s7"
         data-composition-id="s7"
         data-composition-src="compositions/s7.html"
-        data-start="39"
-        data-duration="6"
+        data-start="38.5"
+        data-duration="6.5"
         data-track-index="1"
         data-track-kind="graphics"
         data-width="1080"
@@ -283,13 +283,20 @@
       </svg>
 
       <!-- Kesan bunyi (tools/sfx.py, dijana oleh sfx_plan.py) -->
-      <audio id="sfx" class="clip" data-start="0" data-duration="45" data-track-index="3" data-volume="1" src="assets/audio/sfx.wav"></audio>
+      <audio id="sfx" class="clip" data-start="0" data-duration="45" data-track-index="3" data-volume="0.8" src="assets/audio/sfx.wav"></audio>
+      <audio id="vo1" class="clip" data-start="0.35" data-duration="5.75" data-track-index="4" data-volume="0.5" src="assets/audio/vo1.mp3"></audio>
+      <audio id="vo2" class="clip" data-start="6.6" data-duration="5.88" data-track-index="4" data-volume="0.5" src="assets/audio/vo2.mp3"></audio>
+      <audio id="vo3" class="clip" data-start="13" data-duration="6.46" data-track-index="4" data-volume="0.5" src="assets/audio/vo3.mp3"></audio>
+      <audio id="vo4" class="clip" data-start="20" data-duration="7.14" data-track-index="4" data-volume="0.5" src="assets/audio/vo4.mp3"></audio>
+      <audio id="vo5" class="clip" data-start="27.6" data-duration="3.66" data-track-index="4" data-volume="0.5" src="assets/audio/vo5.mp3"></audio>
+      <audio id="vo6" class="clip" data-start="32.3" data-duration="5.70" data-track-index="4" data-volume="0.5" src="assets/audio/vo6.mp3"></audio>
+      <audio id="vo7" class="clip" data-start="38.8" data-duration="5.80" data-track-index="4" data-volume="0.5" src="assets/audio/vo7.mp3"></audio>
     </div>
     <script>
       const tl = gsap.timeline({ paused: true });
       // Gelombang di luar skrin (bawah) sehingga sempadan babak
       tl.set("#wave", { y: 1990 }, 0);
-      [6, 12, 18, 25, 31, 39].forEach((t) => {
+      [6.3, 12.7, 19.7, 27.3, 32, 38.5].forEach((t) => {
         tl.fromTo("#wave", { y: 1990 }, { y: -260, duration: 0.5, ease: "sine.in" }, t - 0.5);
         tl.to("#wave", { y: -2500, duration: 0.55, ease: "sine.out" }, t);
         tl.set("#wave", { y: 1990 }, t + 0.56);

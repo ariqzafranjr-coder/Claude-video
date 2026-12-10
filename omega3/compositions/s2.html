@@ -110,7 +110,7 @@
 
   <script>
     const tl = gsap.timeline({ paused: true });
-    const D = 6;
+    const D = 6.4;
     // Kamera: tolak masuk perlahan ke arah pin
     tl.fromTo("#s2-world", { scale: 1.0, transformOrigin: "50% 18%" }, { scale: 1.07, duration: D, ease: "sine.inOut" }, 0);
     tl.fromTo("#s2-title .w", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "back.out(1.6)", stagger: 0.16 }, 0.35);
@@ -122,7 +122,7 @@
     tl.fromTo("#s2-pin", { y: -260, scaleX: 1, scaleY: 1, opacity: 0, transformOrigin: "50% 100%" }, { y: 0, opacity: 1, duration: 0.45, ease: "power2.in", transformOrigin: "50% 100%" }, 1.6);
     tl.to("#s2-pin", { scaleX: 1.25, scaleY: 0.75, duration: 0.12, ease: "power2.out", transformOrigin: "50% 100%" }, 2.05);
     tl.to("#s2-pin", { scaleX: 1, scaleY: 1, duration: 0.6, ease: "elastic.out(1, 0.45)", transformOrigin: "50% 100%" }, 2.17);
-    tl.fromTo("#s2-chip-pill", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2.2)" }, 3.4);
+    tl.fromTo("#s2-chip-pill", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2.2)" }, 4.9);
     window.__timelines["s2"] = tl;
   </script>
 </template>

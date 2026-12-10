@@ -111,7 +111,7 @@
 
   <script>
     const tl = gsap.timeline({ paused: true });
-    const D = 8;
+    const D = 6.5;
     tl.fromTo("#s6-world", { scale: 1.0, transformOrigin: "50% 18%" }, { scale: 1.06, duration: D, ease: "sine.inOut" }, 0);
     tl.fromTo("#s6-waves", { x: 0 }, { x: -60, duration: D, ease: "sine.inOut" }, 0);
     tl.fromTo("#s6-spotc", { opacity: 0.6 }, { opacity: 1, duration: 2, ease: "sine.inOut", yoyo: true, repeat: 3 }, 0);
