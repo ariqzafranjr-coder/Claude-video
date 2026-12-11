@@ -46,3 +46,17 @@ python3 tools/verify_sync.py roleplay_final.mp4 edl.json work/timeline.json
 - On clips re-sent through a messaging app, the audio is too compressed for reliable
   transcription, so subtitles use the script's wording. Lead-in words such as "Yeah," and
   "So," are still kept.
+
+## Single talking-head clip with HyperFrames
+
+`tools/hyperframes_edit.py` writes a [HyperFrames](https://hyperframes.heygen.com) `index.html` for
+one clip: subtitles that light up word by word, zooms only at the moments listed in `plan.json`,
+and sound effects under the voice. The video plays muted and the cleaned voice (-16 LUFS) is its own
+track at volume 1, so each effect's `volume` in the plan is relative to the voice (about 0.1-0.16,
+i.e. roughly 15 dB under it). Sound effects come from `tools/sfx.py` (whoosh, thump, chime).
+
+```bash
+npx hyperframes init proj --example blank --non-interactive --skip-skills --skip-transcribe
+python3 tools/hyperframes_edit.py stt.json plan.json proj/index.html   # stt.json: ElevenLabs Scribe
+cd proj && npx hyperframes check && npx hyperframes render -q standard -o out.mp4
+```
